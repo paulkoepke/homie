@@ -1,0 +1,23 @@
+-- Default store sections. The gaps in sort_order leave room for new ones.
+insert into public.categories (list, name, sort_order, is_fallback) values
+  ('supermarket', 'Obst & Gemüse', 10, false),
+  ('supermarket', 'Brot & Backwaren', 20, false),
+  ('supermarket', 'Frühstück & Aufstriche', 30, false),
+  ('supermarket', 'Nudeln, Reis & Getreide', 40, false),
+  ('supermarket', 'Konserven & Soßen', 50, false),
+  ('supermarket', 'Gewürze, Öl & Backzutaten', 60, false),
+  ('supermarket', 'Fleisch, Wurst & Fisch', 70, false),
+  ('supermarket', 'Käse, Milch & Eier', 80, false),
+  ('supermarket', 'Süßes & Snacks', 90, false),
+  ('supermarket', 'Getränke', 100, false),
+  ('supermarket', 'Haushalt', 110, false),
+  ('supermarket', 'Sonstiges', 120, true),
+  ('supermarket', 'Tiefkühl', 130, false),
+  ('drugstore', 'Gesicht & Körper', 10, false),
+  ('drugstore', 'Haare', 20, false),
+  ('drugstore', 'Zähne', 30, false),
+  ('drugstore', 'Hygiene', 40, false),
+  ('drugstore', 'Gesundheit', 50, false),
+  ('drugstore', 'Papier', 60, false),
+  ('drugstore', 'Waschen & Putzen', 70, false),
+  ('drugstore', 'Sonstiges', 80, true);

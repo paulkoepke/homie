@@ -1,0 +1,35 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local test data, a copy of the online recipes
+/supabase/seed.sql
+/supabase/seed/recipe-images/*
+# Except for the public domain pictures of supabase/demo.sql
+!/supabase/seed/recipe-images/de300000-0000-4000-8000-000000000000/
