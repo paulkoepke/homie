@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
+import { DateInput, TimeInput } from '@/components/date-time-input'
 import { DeleteButton } from '@/components/delete-button'
 import { ReminderField } from '@/components/reminder-field'
 import { Button } from '@/components/ui/button'
@@ -109,28 +110,18 @@ export function AppointmentDialog({
             />
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <div className="grid min-w-0 gap-2">
+            <div className="grid min-w-0 content-start gap-2">
               <Label htmlFor="appointment-date">{repeat ? 'Erster Termin' : 'Datum'}</Label>
-              {/* Without appearance-none, Safari on iPhone ignores the width. */}
-              <Input
-                id="appointment-date"
-                type="date"
-                required
-                className="appearance-none"
-                value={date}
-                onChange={(event) => setDate(event.target.value)}
-              />
+              <DateInput id="appointment-date" required value={date} onChange={setDate} />
             </div>
-            <div className="grid min-w-0 gap-2">
+            <div className="grid min-w-0 content-start gap-2">
               <Label htmlFor="appointment-time">Uhrzeit</Label>
-              <Input
+              <TimeInput
                 id="appointment-time"
-                type="time"
-                className="appearance-none"
                 value={time}
-                onChange={({ target }) => {
-                  setTime(target.value)
-                  setRemindBefore(adjustReminder(remindBefore, target.value))
+                onChange={(next) => {
+                  setTime(next)
+                  setRemindBefore(adjustReminder(remindBefore, next))
                 }}
               />
             </div>

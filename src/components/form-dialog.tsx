@@ -1,4 +1,5 @@
 import { type ComponentProps, type FormEvent, type ReactNode, useId, useState } from 'react'
+import { DateInput } from '@/components/date-time-input'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -73,18 +74,9 @@ interface DateFieldProps {
 export function DateField({ label, min, max, value, onChange }: DateFieldProps) {
   const id = useId()
   return (
-    <div className="grid min-w-0 gap-2">
+    <div className="grid min-w-0 content-start gap-2">
       <Label htmlFor={id}>{label}</Label>
-      {/* Without appearance-none, Safari on iPhone ignores the width. */}
-      <Input
-        id={id}
-        type="date"
-        min={min}
-        max={max}
-        className="appearance-none"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      />
+      <DateInput id={id} min={min} max={max} value={value} onChange={onChange} />
     </div>
   )
 }

@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { DeleteButton } from '@/components/delete-button'
 import { ErrorText } from '@/components/error-text'
+import { TimeInput } from '@/components/date-time-input'
 import { DateField, FormDialog, TextField } from '@/components/form-dialog'
 import { Label } from '@/components/ui/label'
 import {
@@ -153,13 +154,10 @@ export function CountdownDialog({ countdown, data, onChange, onClose }: Countdow
           <div className="grid gap-2">
             <div className="grid grid-cols-2 gap-2">
               <DateField label="Datum" value={date} onChange={setDate} />
-              <TextField
-                label="Uhrzeit (optional)"
-                type="time"
-                className="appearance-none"
-                value={time}
-                onChange={setTime}
-              />
+              <div className="grid min-w-0 content-start gap-2">
+                <Label htmlFor={`${id}-time`}>Uhrzeit (optional)</Label>
+                <TimeInput id={`${id}-time`} value={time} onChange={setTime} />
+              </div>
             </div>
             {startsLater && <ErrorText>Hochzählen geht nur ab einem vergangenen Tag.</ErrorText>}
           </div>

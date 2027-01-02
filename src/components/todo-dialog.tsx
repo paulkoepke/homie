@@ -1,8 +1,8 @@
 import { useState } from 'react'
+import { TimeInput } from '@/components/date-time-input'
 import { DateField, FormDialog, TextField } from '@/components/form-dialog'
 import { PushHint } from '@/components/push-hint'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import type { RepeatUnit } from '@/lib/dates'
@@ -65,22 +65,16 @@ export function TodoDialog({ todo, onChange, onClose }: TodoDialogProps) {
       <div className="grid grid-cols-2 gap-2">
         <DateField label="Fällig am" value={date} onChange={setDate} />
         {date && (
-          <div className="grid min-w-0 gap-2">
+          <div className="grid min-w-0 content-start gap-2">
             <Label htmlFor="todo-time">Uhrzeit</Label>
-            <Input
-              id="todo-time"
-              type="time"
-              className="appearance-none"
-              value={time}
-              onChange={(event) => setTime(event.target.value)}
-            />
+            <TimeInput id="todo-time" value={time} onChange={setTime} />
           </div>
         )}
       </div>
       {date ? (
         <>
           <div className="grid grid-cols-2 gap-2">
-            <div className="grid min-w-0 gap-2">
+            <div className="grid min-w-0 content-start gap-2">
               <Label htmlFor="todo-repeat">Wiederholen</Label>
               <NativeSelect
                 id="todo-repeat"

@@ -5,6 +5,8 @@ import {
   Car,
   ChefHat,
   Contact,
+  Gauge,
+  HeartPulse,
   Hourglass,
   House,
   KeyRound,
@@ -17,6 +19,7 @@ import {
   Settings,
   ShieldCheck,
   ShoppingCart,
+  Syringe,
   TreePalm,
 } from 'lucide-react'
 
@@ -74,6 +77,13 @@ export const tabItems: NavItem[] = [
   },
   { id: 'contacts', to: '/contacts', label: 'Kontakte', icon: Contact, sections: ['/contacts'] },
   { id: 'housing', to: '/housing', label: 'Wohnen', icon: KeyRound, sections: ['/housing'] },
+  {
+    id: 'consumption',
+    to: '/consumption',
+    label: 'Verbrauch',
+    icon: Gauge,
+    sections: ['/consumption'],
+  },
   { id: 'pet', to: '/pet', label: 'Haustier', icon: PawPrint, sections: ['/pet'] },
   { id: 'car', to: '/car', label: 'Auto', icon: Car, sections: ['/car'] },
   {
@@ -89,6 +99,20 @@ export const tabItems: NavItem[] = [
     label: 'Abos',
     icon: Repeat,
     sections: ['/subscriptions'],
+  },
+  {
+    id: 'health-checks',
+    to: '/health-checks',
+    label: 'Vorsorge',
+    icon: HeartPulse,
+    sections: ['/health-checks'],
+  },
+  {
+    id: 'vaccinations',
+    to: '/vaccinations',
+    label: 'Impfpass',
+    icon: Syringe,
+    sections: ['/vaccinations'],
   },
   {
     id: 'net-salary',

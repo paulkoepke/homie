@@ -1,20 +1,25 @@
 import type { ReactNode } from 'react'
+import { cn } from '@/lib/utils'
 
 interface FactSectionProps {
   title: string
   action?: ReactNode
+  /** For what needs attention. */
+  highlighted?: boolean
   children: ReactNode
 }
 
 /** A titled card on the pages of the pet, the car, the home and contacts. */
-export function FactSection({ title, action, children }: FactSectionProps) {
+export function FactSection({ title, action, highlighted, children }: FactSectionProps) {
   return (
     <section>
       <div className="mb-1 flex min-h-10 items-center justify-between">
         <h2 className="text-sm font-bold text-primary">{title}</h2>
         {action}
       </div>
-      <div className="rounded-xl border bg-card">{children}</div>
+      <div className={cn('rounded-xl border bg-card', highlighted && 'border-primary bg-secondary')}>
+        {children}
+      </div>
     </section>
   )
 }

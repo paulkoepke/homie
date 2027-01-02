@@ -10,11 +10,13 @@ import { AppointmentsPage } from '@/pages/appointments-page'
 import { CarPage } from '@/pages/car-page'
 import { CategoriesPage } from '@/pages/categories-page'
 import { ChatPage } from '@/pages/chat-page'
+import { ConsumptionPage } from '@/pages/consumption-page'
 import { ContactPage } from '@/pages/contact-page'
 import { CountdownsPage } from '@/pages/countdowns-page'
 import { ContactsPage } from '@/pages/contacts-page'
 import { ExpenseListPage } from '@/pages/expense-list-page'
 import { ExpenseListsPage } from '@/pages/expense-lists-page'
+import { HealthChecksPage } from '@/pages/health-checks-page'
 import { HomePage } from '@/pages/home-page'
 import { HousingPage } from '@/pages/housing-page'
 import { IngredientPage } from '@/pages/ingredient-page'
@@ -22,6 +24,7 @@ import { IngredientsPage } from '@/pages/ingredients-page'
 import { ListPage } from '@/pages/list-page'
 import { ListsPage } from '@/pages/lists-page'
 import { LoginPage } from '@/pages/login-page'
+import { MeterPage } from '@/pages/meter-page'
 import { MorePage } from '@/pages/more-page'
 import { NetSalaryPage } from '@/pages/net-salary-page'
 import { PetPage } from '@/pages/pet-page'
@@ -34,6 +37,7 @@ import { SubscriptionsPage } from '@/pages/subscriptions-page'
 import { TodoListPage } from '@/pages/todo-list-page'
 import { TodoListsPage } from '@/pages/todo-lists-page'
 import { VacationPage } from '@/pages/vacation-page'
+import { VaccinationsPage } from '@/pages/vaccinations-page'
 import { WeekPage } from '@/pages/week-page'
 
 const router = createBrowserRouter([
@@ -59,6 +63,8 @@ const router = createBrowserRouter([
       { path: 'pet', element: <PetPage /> },
       { path: 'car', element: <CarPage /> },
       { path: 'housing', element: <HousingPage /> },
+      { path: 'consumption', element: <ConsumptionPage /> },
+      { path: 'consumption/:id', element: <MeterPage /> },
       { path: 'vacation', element: <VacationPage /> },
       { path: 'contacts', element: <ContactsPage /> },
       { path: 'contacts/:id', element: <ContactPage /> },
@@ -66,6 +72,8 @@ const router = createBrowserRouter([
       { path: 'expenses/:id', element: <ExpenseListPage /> },
       { path: 'countdowns', element: <CountdownsPage /> },
       { path: 'subscriptions', element: <SubscriptionsPage /> },
+      { path: 'health-checks', element: <HealthChecksPage /> },
+      { path: 'vaccinations', element: <VaccinationsPage /> },
       { path: 'net-salary', element: <NetSalaryPage /> },
       { path: 'chat', element: <ChatPage /> },
       { path: 'admin', element: <AdminPage /> },

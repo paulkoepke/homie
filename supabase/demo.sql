@@ -231,6 +231,51 @@ begin
     end if;
   end loop;
 
+  -- Meters, read every month for a good year and a half. The heating has more in winter.
+  for r in select * from (values
+    ('Strom', 'electricity', 'kWh', '1EMH0012345678', false, 0, null, null, 0.315, 12.9, 82, 18240.0, 2600.0, 1),
+    ('Gas', 'gas', 'm³', '7GAS0098765432', true, 18, 11.234, 0.9567, 0.112, 14.5, 130, 4210.0, 1150.0, 1),
+    ('Wasser', 'water', 'm³', '8SEN0045678', false, 0, null, null, 4.35, null, null, 312.0, 88.0, null)
+  ) as v (name, kind, unit, number, seasonal, even_share, calorific, state, price, base, installment, start, per_year, remind) loop
+    insert into public.meters (household_id, name, kind, unit, number, seasonal, even_share, calorific_value,
+      state_number, unit_price, base_price, installment, billing_start, remind_day)
+    values (h, r.name, r.kind::public.meter_kind, r.unit, r.number, r.seasonal, r.even_share, r.calorific,
+      r.state, r.price, r.base, r.installment, (today - interval '15 months')::date, r.remind)
+    returning id into v_id;
+    insert into public.meter_readings (household_id, meter_id, date, value)
+    select h, v_id, d.date, round((r.start + sum(r.per_year * d.share * (1 + 0.06 * sin(d.n)) * case when d.n > 12 then 0.91 else 1 end)
+      over (order by d.n))::numeric, 1)
+    from (
+      select n, (date_trunc('month', today) - make_interval(months => 19 - n))::date as date,
+        case when n = 0 then 0 when r.seasonal then 0.18 / 12 + 0.82 *
+          (array[170, 150, 130, 80, 40, 13, 13, 14, 30, 80, 120, 160])[
+            extract(month from date_trunc('month', today) - make_interval(months => 20 - n))::integer] / 1000.0
+        else 1 / 12.0 end as share
+      from generate_series(0, 19) as n
+    ) as d;
+  end loop;
+
+  -- Preventive checks and vaccinations, each person only sees their own
+  insert into public.health_profiles (household_id, user_id, birthday, checks_for) values
+    (h, u_max, today - interval '38 years 100 days', 'male'),
+    (h, u_erika, today - interval '36 years 200 days', 'female');
+  insert into public.health_checks (household_id, user_id, check_id, last_date) values
+    (h, u_max, 'checkup', today - 400), (h, u_max, 'dental', today - 410),
+    (h, u_erika, 'cervix', today - 300), (h, u_erika, 'skin', today - 800);
+  for r in select * from (values
+    (u_max, 3900, '{tetanus,diphtheria,pertussis}', 'Boostrix', 'Praxis Dr. Sommer'),
+    (u_max, 700, '{tbe}', 'FSME-Immun', 'Praxis Dr. Sommer'),
+    (u_max, 5200, '{hepatitis-a,hepatitis-b}', 'Twinrix', 'Tropeninstitut'),
+    (u_erika, 1500, '{tetanus,diphtheria,pertussis}', 'Covaxis', 'Praxis Dr. Sommer')
+  ) as v (user_id, days, diseases, vaccine, practice) loop
+    insert into public.vaccinations (household_id, user_id, date, diseases, vaccine, batch, practice, next_date)
+    values (h, r.user_id, today - r.days, r.diseases::text[], r.vaccine, 'A' || r.days || 'B', r.practice,
+      case when r.diseases = '{tbe}' then today + 395 end);
+  end loop;
+  insert into public.vaccine_settings (household_id, user_id, disease, complete)
+  select h, u, d, true from unnest(array[u_max, u_erika]) as u,
+    unnest(array['tetanus', 'diphtheria', 'polio']) as d;
+
   -- Chat, one message after the other so that the order is right
   for r in select * from (values
     (u_erika, 'Erika', 'Bringst du nachher noch Brot mit?', 190),

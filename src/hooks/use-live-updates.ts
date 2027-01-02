@@ -5,8 +5,10 @@ import { CHAT_KEY } from '@/lib/chat'
 import { CONTACTS_KEY } from '@/lib/contacts'
 import { COUNTDOWNS_KEY } from '@/lib/countdowns'
 import { EXPENSES_KEY } from '@/lib/expenses'
+import { HEALTH_KEY } from '@/lib/health-data'
 import { HOUSING_KEY } from '@/lib/homes'
 import { isQueued } from '@/lib/offline-changes'
+import { METERS_KEY } from '@/lib/meters'
 import { PETS_KEY } from '@/lib/pets'
 import { queryClient, refreshData } from '@/lib/query-client'
 import { LIST_KEY, SHOPPING_LISTS_KEY } from '@/lib/shopping'
@@ -40,6 +42,12 @@ const queryKeys: Record<string, string[]> = {
   countdowns: COUNTDOWNS_KEY,
   subscriptions: SUBSCRIPTIONS_KEY,
   subscription_prices: SUBSCRIPTIONS_KEY,
+  meters: METERS_KEY,
+  meter_readings: METERS_KEY,
+  health_profiles: HEALTH_KEY,
+  health_checks: HEALTH_KEY,
+  vaccinations: HEALTH_KEY,
+  vaccine_settings: HEALTH_KEY,
   chat_messages: CHAT_KEY,
   people: VACATIONS_KEY,
   vacation_allowances: VACATIONS_KEY,

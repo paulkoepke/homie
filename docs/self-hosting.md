@@ -96,5 +96,8 @@ select vault.create_secret('https://<your-app>/api/fuel-stations', 'fuel_url');
 
 ## Updates and backups
 
+The net salary calculator, the preventive checks and the vaccinations follow German rules that change over time.
+[Maintenance](maintenance.md) lists what to update and where.
+
 Apply new migrations with `npx supabase db push --remote` before deploying a new version. Homie has no backup feature,
 backups of the database and the storage bucket have to be set up separately.

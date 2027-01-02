@@ -245,6 +245,46 @@ isOneToOne: false
       referencedColumns: ["id","list_id"]
     }
                   ]
+                },"health_checks": {
+                  Row: {
+                    "check_id": string,"hidden": boolean,"household_id": string,"id": string,"interval_months": number | null,"last_date": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "check_id": string,"hidden"?: boolean,"household_id"?: string,"id"?: string,"interval_months"?: number | null,"last_date"?: string | null,"user_id"?: string
+                  }
+                  Update: {
+                    "check_id"?: string,"hidden"?: boolean,"household_id"?: string,"id"?: string,"interval_months"?: number | null,"last_date"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "health_checks_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"health_profiles": {
+                  Row: {
+                    "birthday": string | null,"check_dates": (string)[],"checks_for": string | null,"household_id": string,"user_id": string,"vaccine_dates": (string)[],"vaccine_names": (string)[]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "birthday"?: string | null,"check_dates"?: (string)[],"checks_for"?: string | null,"household_id"?: string,"user_id"?: string,"vaccine_dates"?: (string)[],"vaccine_names"?: (string)[]
+                  }
+                  Update: {
+                    "birthday"?: string | null,"check_dates"?: (string)[],"checks_for"?: string | null,"household_id"?: string,"user_id"?: string,"vaccine_dates"?: (string)[],"vaccine_names"?: (string)[]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "health_profiles_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"home_cost_types": {
                   Row: {
                     "created_at": string,"home_id": string,"household_id": string,"id": string,"in_total": boolean,"name": string
@@ -431,6 +471,52 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "recipes"
       referencedColumns: ["id","household_id"]
+    }
+                  ]
+                },"meter_readings": {
+                  Row: {
+                    "created_at": string,"date": string,"household_id": string,"id": string,"meter_id": string,"new_start": number | null,"value": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"date": string,"household_id"?: string,"id"?: string,"meter_id": string,"new_start"?: number | null,"value": number
+                  }
+                  Update: {
+                    "created_at"?: string,"date"?: string,"household_id"?: string,"id"?: string,"meter_id"?: string,"new_start"?: number | null,"value"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "meter_readings_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "meter_readings_meter_id_household_id_fkey"
+      columns: ["meter_id","household_id"]
+isOneToOne: false
+      referencedRelation: "meters"
+      referencedColumns: ["id","household_id"]
+    }
+                  ]
+                },"meters": {
+                  Row: {
+                    "base_price": number | null,"billing_start": string | null,"calorific_value": number | null,"created_at": string,"even_share": number,"household_id": string,"id": string,"installment": number | null,"kind": Database["public"]['Enums']["meter_kind"],"name": string,"number": string,"remind_day": number | null,"seasonal": boolean,"state_number": number | null,"unit": string,"unit_price": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "base_price"?: number | null,"billing_start"?: string | null,"calorific_value"?: number | null,"created_at"?: string,"even_share"?: number,"household_id"?: string,"id"?: string,"installment"?: number | null,"kind": Database["public"]['Enums']["meter_kind"],"name": string,"number"?: string,"remind_day"?: number | null,"seasonal"?: boolean,"state_number"?: number | null,"unit": string,"unit_price"?: number | null
+                  }
+                  Update: {
+                    "base_price"?: number | null,"billing_start"?: string | null,"calorific_value"?: number | null,"created_at"?: string,"even_share"?: number,"household_id"?: string,"id"?: string,"installment"?: number | null,"kind"?: Database["public"]['Enums']["meter_kind"],"name"?: string,"number"?: string,"remind_day"?: number | null,"seasonal"?: boolean,"state_number"?: number | null,"unit"?: string,"unit_price"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "meters_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
     }
                   ]
                 },"people": {
@@ -761,6 +847,46 @@ isOneToOne: false
       referencedColumns: ["id","household_id"]
     }
                   ]
+                },"vaccinations": {
+                  Row: {
+                    "batch": string,"created_at": string,"date": string,"diseases": (string)[],"household_id": string,"id": string,"next_date": string | null,"practice": string,"user_id": string,"vaccine": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "batch"?: string,"created_at"?: string,"date": string,"diseases": (string)[],"household_id"?: string,"id"?: string,"next_date"?: string | null,"practice"?: string,"user_id"?: string,"vaccine"?: string
+                  }
+                  Update: {
+                    "batch"?: string,"created_at"?: string,"date"?: string,"diseases"?: (string)[],"household_id"?: string,"id"?: string,"next_date"?: string | null,"practice"?: string,"user_id"?: string,"vaccine"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "vaccinations_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"vaccine_settings": {
+                  Row: {
+                    "complete": boolean,"disease": string,"hidden": boolean,"household_id": string,"id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "complete"?: boolean,"disease": string,"hidden"?: boolean,"household_id"?: string,"id"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "complete"?: boolean,"disease"?: string,"hidden"?: boolean,"household_id"?: string,"id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "vaccine_settings_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -813,7 +939,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "appointment_category": "general"|"doctor"|"vet"|"home"|"leisure"|"travel"|"inspection"|"waste","german_state": "BW"|"BY"|"BE"|"BB"|"HB"|"HH"|"HE"|"MV"|"NI"|"NW"|"RP"|"SL"|"SN"|"ST"|"SH"|"TH","person_color": "blue"|"orange"|"green"|"pink"|"purple"|"teal"|"yellow"|"red","pet_species": "dog"|"cat"|"rabbit","repeat_unit": "day"|"week"|"month"|"year","shopping_list": "supermarket"|"drugstore"|"hardware_store"|"other","unit": "g"|"kg"|"ml"|"l"|"piece"|"pack"|"can"|"jar"|"bunch"|"clove"|"slice"|"tbsp"|"tsp"|"pinch"
+            "appointment_category": "general"|"doctor"|"vet"|"home"|"leisure"|"travel"|"inspection"|"waste","german_state": "BW"|"BY"|"BE"|"BB"|"HB"|"HH"|"HE"|"MV"|"NI"|"NW"|"RP"|"SL"|"SN"|"ST"|"SH"|"TH","meter_kind": "electricity"|"gas"|"water"|"hot_water"|"heat"|"other","person_color": "blue"|"orange"|"green"|"pink"|"purple"|"teal"|"yellow"|"red","pet_species": "dog"|"cat"|"rabbit","repeat_unit": "day"|"week"|"month"|"year","shopping_list": "supermarket"|"drugstore"|"hardware_store"|"other","unit": "g"|"kg"|"ml"|"l"|"piece"|"pack"|"can"|"jar"|"bunch"|"clove"|"slice"|"tbsp"|"tsp"|"pinch"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -929,7 +1055,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "appointment_category": ["general", "doctor", "vet", "home", "leisure", "travel", "inspection", "waste"],"german_state": ["BW", "BY", "BE", "BB", "HB", "HH", "HE", "MV", "NI", "NW", "RP", "SL", "SN", "ST", "SH", "TH"],"person_color": ["blue", "orange", "green", "pink", "purple", "teal", "yellow", "red"],"pet_species": ["dog", "cat", "rabbit"],"repeat_unit": ["day", "week", "month", "year"],"shopping_list": ["supermarket", "drugstore", "hardware_store", "other"],"unit": ["g", "kg", "ml", "l", "piece", "pack", "can", "jar", "bunch", "clove", "slice", "tbsp", "tsp", "pinch"]
+            "appointment_category": ["general", "doctor", "vet", "home", "leisure", "travel", "inspection", "waste"],"german_state": ["BW", "BY", "BE", "BB", "HB", "HH", "HE", "MV", "NI", "NW", "RP", "SL", "SN", "ST", "SH", "TH"],"meter_kind": ["electricity", "gas", "water", "hot_water", "heat", "other"],"person_color": ["blue", "orange", "green", "pink", "purple", "teal", "yellow", "red"],"pet_species": ["dog", "cat", "rabbit"],"repeat_unit": ["day", "week", "month", "year"],"shopping_list": ["supermarket", "drugstore", "hardware_store", "other"],"unit": ["g", "kg", "ml", "l", "piece", "pack", "can", "jar", "bunch", "clove", "slice", "tbsp", "tsp", "pinch"]
           }
         }
 } as const

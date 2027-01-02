@@ -91,6 +91,13 @@ create function pg_temp.fill() returns void language sql as $$
   insert into public.subscription_prices (subscription_id, date, amount)
     select id, '2027-01-04', 5 from public.subscriptions where household_id = private.household_id();
   insert into public.countdowns (title, date) values ('Silvester', '2028-01-01');
+  insert into public.meters (name, kind, unit) values ('Strom', 'electricity', 'kWh');
+  insert into public.meter_readings (meter_id, date, value)
+    select id, '2027-01-04', 5 from public.meters where household_id = private.household_id();
+  insert into public.health_profiles (birthday) values ('1980-05-01');
+  insert into public.health_checks (check_id) values ('skin');
+  insert into public.vaccinations (date, diseases) values ('2027-01-04', '{tetanus}');
+  insert into public.vaccine_settings (disease) values ('polio');
   insert into public.push_subscriptions (endpoint, p256dh, auth)
     values ('https://push.example/' || right(auth.uid()::text, 1), 'k', 'a');
 $$;

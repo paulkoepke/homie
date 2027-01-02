@@ -70,6 +70,18 @@ export function formatDate(date: string, options: Intl.DateTimeFormatOptions): s
   return parseDate(date).toLocaleDateString('de-DE', options)
 }
 
+/** "in 9 Jahren", "in 5 Monaten" or "in 12 Tagen", rounded down. For a later day than today. */
+export function formatUntil(date: string, today: string): string {
+  const fits = (count: number, unit: RepeatUnit) => addInterval(today, count, unit) <= date
+  let months = 0
+  while (fits(months + 1, 'month')) months++
+  if (months >= 12) return `in ${Math.floor(months / 12)} ${months < 24 ? 'Jahr' : 'Jahren'}`
+  if (months > 0) return `in ${months} ${months === 1 ? 'Monat' : 'Monaten'}`
+  let days = 0
+  while (fits(days + 1, 'day')) days++
+  return `in ${days} ${days === 1 ? 'Tag' : 'Tagen'}`
+}
+
 /** Sorts dated entries. On the same day, the one entered last comes first. */
 export function latestFirst<T extends { date: string; created_at: string }>(entries: T[]): T[] {
   return entries.toSorted(

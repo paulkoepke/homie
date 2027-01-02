@@ -36,7 +36,9 @@ in the screenshots are made up.
 - **Food:** recipes with ingredients and nutrition, a weekly meal plan, shopping lists sorted by store section
 - **Planning:** appointments, todo lists, countdowns, a vacation calendar with the public holidays of the German states
 - **Money:** shared expenses, subscriptions with cancellation dates, a German net salary calculator
-- **Home:** monthly housing costs, cars with nearby fuel prices, pets with weight and treatments
+- **Home:** monthly housing costs, meter readings with projected costs, cars with nearby fuel prices,
+  pets with weight and treatments
+- **Health:** preventive checks recommended in Germany and a vaccination card, visible only to the own account
 - **Communication:** group chat, contacts with birthdays, push notifications
 - **Administration:** several households per installation, pages to manage accounts and households
 
@@ -51,6 +53,11 @@ in the screenshots are made up.
 <img src="docs/screenshots/subscriptions.webp" width="24%" alt="Subscriptions with total cost and cancellation dates">
 <img src="docs/screenshots/car.webp" width="24%" alt="Page of the car with fuel stations nearby">
 <img src="docs/screenshots/net-salary.webp" width="24%" alt="Net salary calculator">
+
+<img src="docs/screenshots/consumption.webp" width="24%" alt="Meters for electricity, gas and water with their projected costs">
+<img src="docs/screenshots/meter.webp" width="24%" alt="Page of a meter with a chart of the monthly consumption">
+<img src="docs/screenshots/health-checks.webp" width="24%" alt="Recommended preventive checks">
+<img src="docs/screenshots/vaccinations.webp" width="24%" alt="Vaccination card with the status per disease">
 
 [See all screenshots](docs/screenshots)
 
@@ -83,8 +90,8 @@ such as saving a recipe with its ingredients, are Postgres functions called with
 
 **Authorization.** Users sign in with email and password through Supabase Auth and belong to one household. Each table
 has a `household_id` column, which defaults to the household of the current user and is checked by row level security
-policies. Foreign keys between these tables include `household_id`. Pictures are in a private storage bucket with
-equivalent policies.
+policies. Health data is also restricted to the own account. Foreign keys between these tables include `household_id`.
+Pictures are in a private storage bucket with equivalent policies.
 
 **Caching and offline use.** TanStack Query holds the server state and persists it to `localStorage`. Changes to most
 data, for example shopping lists, todos and appointments, are optimistic mutations. They are persisted as well and sent
@@ -102,10 +109,11 @@ when a row changes.
 | `fuel-stations.ts` | Requests fuel prices from Tankerkönig and stores them for the price history |
 | `send-push.ts` | Sends Web Push notifications |
 
-**Reminders.** A `pg_cron` job runs every minute, selects the due reminders and calls `send-push.ts` through `pg_net`.
+**Reminders.** `pg_cron` jobs select the due reminders and call `send-push.ts` through `pg_net`.
 New chat messages call the same function.
 
 The [development docs](docs/development.md) describe the individual features in more detail.
+[Maintenance](docs/maintenance.md) lists the rules and rates that have to be updated by hand.
 
 ## Project structure
 

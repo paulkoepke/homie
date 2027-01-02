@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ErrorText } from '@/components/error-text'
 import { Facts, FactSection } from '@/components/fact-section'
 import { FormDialog, TextField } from '@/components/form-dialog'
+import { HealthPersonSection } from '@/components/health-person-section'
 import { ImageField } from '@/components/image-field'
 import { PageHeader } from '@/components/page-header'
 import { PasswordSection } from '@/components/password-section'
@@ -49,6 +50,7 @@ export function ProfilePage() {
             />
           </FactSection>
         )}
+        <HealthPersonSection />
         <PasswordSection />
         <SignOutButton />
       </div>
