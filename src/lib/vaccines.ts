@@ -185,9 +185,9 @@ function seasonFrom(date: string): string {
 /** When the yearly shot is due. In spring and summer, a missed one waits for the next season. */
 function yearlyDue(from: string, last: string | undefined, today: string): string {
   // Shots are available from September.
-  const earliest = last
-    ? seasonFrom(last.slice(5) >= '09-01' ? addInterval(last, 2, 'month') : last)
-    : seasonFrom(from)
+  const afterLast = last && (last.slice(5) >= '09-01' ? addInterval(last, 2, 'month') : last)
+  // A shot before the recommended age does not make the next one due any earlier.
+  const earliest = seasonFrom(afterLast && afterLast > from ? afterLast : from)
   if (earliest > today) return earliest
   const next = seasonFrom(today)
   const isSeason = today.slice(5) >= '10-01' || today.slice(5) < '04-01'
@@ -214,7 +214,7 @@ function ruleStatus(
   if (rule.yearly) {
     const due = yearlyDue(from, last?.date, today)
     if (from > today) return as('later', due)
-    if (last) return dated(due)
+    if (last && (due <= today || last.date >= from)) return dated(due)
     return as(due <= today ? 'missing' : 'later', due)
   }
   const adultShots = shots.filter(({ date }) => date >= adult).length

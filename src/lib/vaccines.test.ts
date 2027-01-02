@@ -93,6 +93,13 @@ it('repeats the flu shot every autumn', () => {
   expect(status('influenza', '1990-06-01')).toEqual(['later', '2050-10-01'])
 })
 
+it('does not recommend a yearly shot earlier because of one at a younger age', () => {
+  for (const date of ['2021-06-15', '2026-10-20'])
+    expect(status('covid', '1990-06-01', [shot(date, ['covid'])])).toEqual(['later', '2065-10-01'])
+  // Turned 75 after the last shot.
+  expect(status('covid', '1951-11-01', [shot('2025-10-20', ['covid'])])).toEqual(['later', '2027-10-01'])
+})
+
 it('prefers a date that was set by hand, also for other vaccinations', () => {
   const shots = [shot('2024-05-01', ['tbe'], '2027-05-01'), shot('2020-01-01', ['tetanus'], '2026-01-01')]
   expect(status('tbe', '1990-01-01', shots)).toEqual(['protected', '2027-05-01'])

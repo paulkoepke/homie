@@ -3,7 +3,7 @@
   "description": "A self-hostable household organizer, built with React and Supabase.",
   "license": "PolyForm-Noncommercial-1.0.0",
   "private": true,
-  "version": "0.20.0",
+  "version": "0.20.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
