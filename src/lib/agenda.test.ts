@@ -107,7 +107,29 @@ it('finds the next date of a repeating appointment', () => {
   expect(findNext([weekly], 'general', '2027-01-04')?.date).toBe('2027-01-05')
 })
 
-it('shows bins shortly before and birthdays two weeks before on the start page', () => {
+it('treats appointments as over once their time is reached', () => {
+  const now = new Date('2027-01-04T18:30')
+  const weekly = { ...appointment('weekly', '2026-12-28', '18:00:00'), repeat_unit: 'week' as const }
+  const { upcoming, past } = splitAppointments(
+    nextOccurrences(
+      [
+        appointment('reached', '2027-01-04', '18:30:00'),
+        appointment('all-day', '2027-01-04'),
+        appointment('later', '2027-01-04', '18:31:00'),
+        weekly,
+      ],
+      '2027-01-04',
+      now,
+    ),
+    '2027-01-04',
+    now,
+  )
+  expect(ids(upcoming)).toEqual(['all-day', 'later', 'weekly'])
+  expect(upcoming.at(-1)?.date).toBe('2027-01-11')
+  expect(ids(past)).toEqual(['reached'])
+})
+
+it('hints at bins the day before and lists everything that is next on the start page', () => {
   const entry = (id: string, date: string, category: AgendaEntry['category']): AgendaEntry => ({
     ...appointment(id, date),
     category,
@@ -123,9 +145,17 @@ it('shows bins shortly before and birthdays two weeks before on the start page',
       entry('travel', '2027-07-01', 'travel'),
     ],
     '2027-01-04',
+    new Date('2027-01-04T12:00'),
   )
-  expect(waste.map(({ id }) => id)).toEqual(['bin today', 'bin tomorrow'])
-  expect(next.map(({ id }) => id)).toEqual(['birthday soon', 'travel'])
+  expect(waste.map(({ id }) => id)).toEqual(['bin tomorrow'])
+  expect(next.map(({ id }) => id)).toEqual([
+    'bin today',
+    'bin tomorrow',
+    'bin later',
+    'birthday soon',
+    'birthday later',
+    'travel',
+  ])
 })
 
 it('creates, moves or removes an appointment by its date', () => {

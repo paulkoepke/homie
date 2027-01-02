@@ -1,5 +1,5 @@
 import { Constants } from '@/lib/database.types'
-import { addDays, nextInRhythm, type RepeatUnit } from '@/lib/dates'
+import { addDays, nextInRhythm, type RepeatUnit, toDateString } from '@/lib/dates'
 import type { Row } from '@/lib/row'
 
 export type Appointment = Row<'appointments'>
@@ -52,40 +52,55 @@ export function applyAppointmentChange(
   }
 }
 
-/** Repeating appointments with the date they have next, as seen from the given day. */
-export function nextOccurrences(appointments: Appointment[], from: string): Appointment[] {
-  return appointments.map((appointment) =>
-    appointment.repeat_unit
-      ? { ...appointment, date: nextInRhythm(appointment.date, 1, appointment.repeat_unit, from) }
-      : appointment,
-  )
+/** Over as soon as the time is reached. Without a time, a day is only over when it ends. */
+export const isOver = ({ date, time }: Pick<AgendaEntry, 'date' | 'time'>, now: Date) =>
+  time ? new Date(`${date}T${time}`) <= now : date < toDateString(now)
+
+/**
+ * Repeating appointments with the date they have next, as seen from the given day.
+ * With the current time, those that are already over today move on to their next day.
+ */
+export function nextOccurrences(
+  appointments: Appointment[],
+  from: string,
+  now?: Date,
+): Appointment[] {
+  return appointments.map((appointment) => {
+    const { date, repeat_unit } = appointment
+    if (!repeat_unit) return appointment
+    const next = { ...appointment, date: nextInRhythm(date, 1, repeat_unit, from) }
+    return now && isOver(next, now)
+      ? { ...next, date: nextInRhythm(date, 1, repeat_unit, addDays(from, 1)) }
+      : next
+  })
 }
 
-/** From today on with the next first, and past ones with the latest first. */
-export function splitAppointments<T extends AgendaEntry>(appointments: T[], today: string) {
+/**
+ * From today on with the next first, and past ones with the latest first.
+ * With the current time, those that are already over today count as past.
+ */
+export function splitAppointments<T extends AgendaEntry>(
+  appointments: T[],
+  today: string,
+  now?: Date,
+) {
+  const isPast = (entry: T) => entry.date < today || (now !== undefined && isOver(entry, now))
   // Appointments without a time last all day and come first.
   const start = ({ date, time }: T) => `${date} ${time ?? ''}`
   const sorted = appointments.toSorted((a, b) => start(a).localeCompare(start(b)))
   return {
-    upcoming: sorted.filter(({ date }) => date >= today),
-    past: sorted.filter(({ date }) => date < today).reverse(),
+    upcoming: sorted.filter((entry) => !isPast(entry)),
+    past: sorted.filter(isPast).reverse(),
   }
 }
 
-/** Earlier than this, birthdays would only take the place of appointments on the start page. */
-const BIRTHDAY_NOTICE_DAYS = 14
-
-/** What the start page shows: the bins for today and tomorrow, and everything else that is next. */
-export function homeAgenda<T extends AgendaEntry>(entries: T[], today: string) {
-  const { upcoming } = splitAppointments(entries, today)
+/** What the start page shows: the bins to put out for tomorrow, and everything that is next. */
+export function homeAgenda<T extends AgendaEntry>(entries: T[], today: string, now: Date) {
+  const { upcoming } = splitAppointments(entries, today, now)
   const tomorrow = addDays(today, 1)
-  const lastBirthday = addDays(today, BIRTHDAY_NOTICE_DAYS)
   return {
-    waste: upcoming.filter(({ category, date }) => category === 'waste' && date <= tomorrow),
-    next: upcoming.filter(
-      ({ category, date }) =>
-        category !== 'waste' && (category !== 'birthday' || date <= lastBirthday),
-    ),
+    waste: upcoming.filter(({ category, date }) => category === 'waste' && date === tomorrow),
+    next: upcoming,
   }
 }
 

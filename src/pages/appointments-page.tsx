@@ -8,6 +8,7 @@ import { ErrorText } from '@/components/error-text'
 import { PageHeader } from '@/components/page-header'
 import { QueryStatus } from '@/components/query-status'
 import { Button } from '@/components/ui/button'
+import { useNow } from '@/hooks/use-now'
 import { useToday } from '@/hooks/use-today'
 import { type AgendaEntry, groupByMonth, nextOccurrences, splitAppointments } from '@/lib/agenda'
 import { appointmentsQuery, useChangeAppointments } from '@/lib/appointments'
@@ -24,6 +25,7 @@ export function AppointmentsPage() {
   const pets = useQuery(petsQuery)
   const change = useChangeAppointments()
   const today = useToday()
+  const now = useNow(false)
   const [openId, setOpenId] = useState<string>()
 
   if (!appointments.data || !contacts.data || !pets.data) {
@@ -37,11 +39,12 @@ export function AppointmentsPage() {
 
   const { upcoming, past } = splitAppointments(
     [
-      ...nextOccurrences(appointments.data, today),
+      ...nextOccurrences(appointments.data, today, now),
       ...birthdayEntries(contacts.data, pets.data, today),
       ...petEntries(pets.data, today),
     ],
     today,
+    now,
   )
   const openAppointment = appointments.data.find(({ id }) => id === openId)
 

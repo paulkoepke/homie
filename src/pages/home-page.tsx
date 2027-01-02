@@ -35,7 +35,7 @@ import { storedUserMetadata } from '@/lib/supabase'
 import { dueTodos, splitTodos } from '@/lib/todo-lists'
 import { todoListsQuery, useChangeTodos } from '@/lib/todos'
 
-const MAX_APPOINTMENTS = 3
+const MAX_APPOINTMENTS = 5
 
 /** What is coming up, at a glance. Every part loads on its own. */
 export function HomePage() {
@@ -61,10 +61,11 @@ export function HomePage() {
   )
 }
 
-/** Only there when a bin has to be put out, today or tomorrow. */
+/** Only there the day before a bin is collected. */
 function WasteHint({ today }: { today: string }) {
   const appointments = useQuery(appointmentsQuery)
-  const { waste } = homeAgenda(nextOccurrences(appointments.data ?? [], today), today)
+  const now = useNow(false)
+  const { waste } = homeAgenda(nextOccurrences(appointments.data ?? [], today, now), today, now)
 
   if (waste.length === 0) return null
   return (
@@ -196,15 +197,17 @@ function NextAppointments({ today }: { today: string }) {
   const contacts = useQuery(contactsQuery)
   const pets = useQuery(petsQuery)
   const change = useChangeAppointments()
+  const now = useNow(false)
   const [openId, setOpenId] = useState<string>()
   const openAppointment = appointments.data?.find(({ id }) => id === openId)
   const { next } = homeAgenda<AgendaEntry>(
     [
-      ...nextOccurrences(appointments.data ?? [], today),
+      ...nextOccurrences(appointments.data ?? [], today, now),
       ...birthdayEntries(contacts.data ?? [], pets.data ?? [], today),
       ...petEntries(pets.data ?? [], today),
     ],
     today,
+    now,
   )
   const isBirthday = next.some(({ category, date }) => category === 'birthday' && date === today)
   useEffect(() => {

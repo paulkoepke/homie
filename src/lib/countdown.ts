@@ -1,7 +1,13 @@
-import { type AgendaEntry, type Appointment, formatTime, nextOccurrences } from '@/lib/agenda'
+import {
+  type AgendaEntry,
+  type Appointment,
+  formatTime,
+  isOver,
+  nextOccurrences,
+} from '@/lib/agenda'
 import { birthdayEntries } from '@/lib/birthdays'
 import type { Contact } from '@/lib/contact'
-import { addDays, formatLongDate, toDateString } from '@/lib/dates'
+import { formatLongDate, toDateString } from '@/lib/dates'
 import type { Pet } from '@/lib/pet'
 import type { Row } from '@/lib/row'
 import { formatDays, type VacationPerson } from '@/lib/vacation'
@@ -44,20 +50,9 @@ export interface Target {
 const moment = ({ date, time }: Pick<Target, 'date' | 'time'>) =>
   new Date(`${date}T${time ?? '00:00'}`)
 
-/** Without a time, a day is only over when it ends. */
-const isPast = (target: Pick<Target, 'date' | 'time'>, now: Date) =>
-  target.time ? moment(target) <= now : target.date < toDateString(now)
-
 /** Reached zero just now, not while the app was in the background. */
 export const hasJustPassed = (target: Pick<Target, 'date' | 'time'>, now: Date) =>
-  target.time !== null && isPast(target, now) && now.getTime() - moment(target).getTime() < 5000
-
-/** A repeating appointment moves on to its next day as soon as it was reached. */
-function nextAppointment(appointment: Appointment, now: Date): Target {
-  const today = toDateString(now)
-  const [next] = nextOccurrences([appointment], today)
-  return isPast(next, now) ? nextOccurrences([appointment], addDays(today, 1))[0] : next
-}
+  target.time !== null && isOver(target, now) && now.getTime() - moment(target).getTime() < 5000
 
 /** Every appointment, vacation or birthday with its next day. */
 function linkTargets(key: LinkKey, data: LinkData, now: Date): (Target & { id: string })[] {
@@ -65,10 +60,9 @@ function linkTargets(key: LinkKey, data: LinkData, now: Date): (Target & { id: s
     entries.map(({ id, title, date }) => ({ id, title, date, time: null }))
   switch (key) {
     case 'appointment_id':
-      return data.appointments.map((appointment) => {
-        const { title, date, time } = nextAppointment(appointment, now)
-        return { id: appointment.id, title, date, time }
-      })
+      return nextOccurrences(data.appointments, toDateString(now), now).map(
+        ({ id, title, date, time }) => ({ id, title, date, time }),
+      )
     case 'vacation_id':
       return data.people.flatMap(({ name, vacations }) =>
         vacations.map(({ id, title, start_date }) => ({
@@ -100,7 +94,7 @@ export function linkOptions(data: LinkData, now: Date, current?: Countdown): Lin
     .flatMap((key) => linkTargets(key, data, now).map((target) => ({ ...target, key })))
     .filter(
       (option) =>
-        current?.[option.key] === option.id || (!isPast(option, now) && !waste.has(option.id)),
+        current?.[option.key] === option.id || (!isOver(option, now) && !waste.has(option.id)),
     )
     .toSorted((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title, 'de'))
 }
@@ -125,9 +119,9 @@ export function splitCountdowns(countdowns: Countdown[], data: LinkData, now: Da
     .toSorted((a, b) => moment(a).getTime() - moment(b).getTime())
   const down = entries.filter(({ countdown }) => !countdown.counts_up)
   return {
-    down: down.filter((entry) => !isPast(entry, now)),
+    down: down.filter((entry) => !isOver(entry, now)),
     up: entries.filter(({ countdown }) => countdown.counts_up),
-    over: down.filter((entry) => isPast(entry, now)).reverse(),
+    over: down.filter((entry) => isOver(entry, now)).reverse(),
   }
 }
 
