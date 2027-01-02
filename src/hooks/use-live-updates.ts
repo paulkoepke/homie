@@ -32,6 +32,7 @@ const queryKeys: Record<string, string[]> = {
   pets: PETS_KEY,
   pet_weights: PETS_KEY,
   pet_treatments: PETS_KEY,
+  pet_vaccinations: PETS_KEY,
   cars: CARS_KEY,
   homes: HOUSING_KEY,
   home_cost_types: HOUSING_KEY,

@@ -25,7 +25,7 @@ import { holidays } from '@/lib/holidays'
 import { homeQuery } from '@/lib/homes'
 import { mealPlanQuery, useFillMeals } from '@/lib/meal-plan'
 import { CHANGE_ERROR, CONNECTION_ERROR } from '@/lib/messages'
-import { treatmentEntries } from '@/lib/pet'
+import { petEntries } from '@/lib/pet'
 import { petsQuery } from '@/lib/pets'
 import { listItemsQuery, shoppingListsQuery } from '@/lib/shopping'
 import { cn } from '@/lib/utils'
@@ -136,7 +136,7 @@ function Week({ monday, today }: { monday: string; today: string }) {
     [
       ...nextOccurrences(appointments.data, monday),
       ...birthdayEntries(contacts.data, pets.data, monday),
-      ...treatmentEntries(pets.data, today),
+      ...petEntries(pets.data, today),
     ],
     monday,
   )

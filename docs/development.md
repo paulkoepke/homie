@@ -183,8 +183,8 @@ of the Federal Ministry of Finance, the contributions are in `src/lib/net-salary
 
 ## Push notifications
 
-Appointments, birthdays of contacts, pet treatments and todos with a due date can have a reminder. It is sent to all
-devices of the household that have notifications enabled. Subscriptions are stored in `push_subscriptions`. The reminders
+Appointments, birthdays of contacts, pet treatments, pet vaccinations and todos with a due date can have a reminder, which is sent to all
+devices of the household that have notifications enabled. For vaccinations, only the latest entry for each disease counts. Subscriptions are stored in `push_subscriptions`. The reminders
 for [meters](#consumption), [identity documents](#identity-documents) and [health](#preventive-checks-and-vaccinations) have jobs of their own.
 
 The `pg_cron` job `private.send_due_reminders()` runs every minute and calls the Vercel Function `api/send-push.ts` through

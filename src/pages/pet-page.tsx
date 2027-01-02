@@ -1,20 +1,26 @@
 import { useQuery } from '@tanstack/react-query'
 import { PawPrint, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router'
+import { ContactFacts } from '@/components/contact-facts'
 import { ErrorText } from '@/components/error-text'
-import { Fact, FactSection } from '@/components/fact-section'
+import { Fact, Facts, FactSection } from '@/components/fact-section'
 import { NextAppointment } from '@/components/next-appointment'
 import { PageHeader } from '@/components/page-header'
 import { PetDialog, TreatmentDialog, WeightDialog } from '@/components/pet-dialogs'
+import { PetVaccinationSection } from '@/components/pet-vaccination-section'
 import { QueryStatus } from '@/components/query-status'
 import { StoredImage } from '@/components/stored-image'
 import { Button } from '@/components/ui/button'
 import { useToday } from '@/hooks/use-today'
+import { fullName } from '@/lib/contact'
+import { contactsQuery } from '@/lib/contacts'
 import { pawPrints } from '@/lib/effects'
 import { formatLongDate, latestFirst } from '@/lib/dates'
 import { CHANGE_ERROR } from '@/lib/messages'
 import {
   formatAge,
+  formatChipNumber,
   formatDue,
   type PetTreatment,
   type PetWeight,
@@ -32,6 +38,8 @@ export function PetPage() {
   const today = useToday()
   const [dialog, setDialog] = useState<'pet' | 'weight' | 'new-treatment' | PetTreatment>()
   const pet = pets.data?.at(0)
+  const contacts = useQuery(contactsQuery)
+  const vet = contacts.data?.find(({ id }) => id === pet?.vet_id)
   const treatments = sortTreatments(pet?.pet_treatments ?? [])
   const [weight, ...earlierWeights] = latestFirst(pet?.pet_weights ?? [])
 
@@ -80,6 +88,14 @@ export function PetPage() {
                   : 'Geburtstag noch nicht eingetragen'
               }
             />
+            <Facts
+              facts={[
+                ['Chipnummer', formatChipNumber(pet.chip_number ?? '')],
+                ['Chip eingesetzt am', pet.chip_date && formatLongDate(pet.chip_date)],
+                ['Stelle des Chips', pet.chip_location],
+                ['EU-Heimtierausweis', pet.passport_number],
+              ]}
+            />
           </FactSection>
           <FactSection
             title="Gewicht"
@@ -112,8 +128,9 @@ export function PetPage() {
               <Fact />
             )}
           </FactSection>
+          <PetVaccinationSection pet={pet} today={today} onChange={change.mutate} />
           <FactSection
-            title="Impfungen und Behandlungen"
+            title="Behandlungen"
             action={
               <Button variant="ghost" className="h-10" onClick={() => setDialog('new-treatment')}>
                 <Plus aria-hidden />
@@ -137,6 +154,17 @@ export function PetPage() {
               <Fact />
             )}
           </FactSection>
+          {vet && (
+            <FactSection title="Tierarztpraxis">
+              <Link
+                to={`/contacts/${vet.id}`}
+                className="block px-4 pt-3 font-heading text-xl font-medium break-words"
+              >
+                {fullName(vet)}
+              </Link>
+              <ContactFacts contact={vet} today={today} />
+            </FactSection>
+          )}
           <NextAppointment title="Nächster Tierarzttermin" category="vet" today={today} />
         </div>
       ) : (

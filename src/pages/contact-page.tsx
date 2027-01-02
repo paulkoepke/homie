@@ -1,18 +1,17 @@
 import { useQuery } from '@tanstack/react-query'
-import { type ReactNode, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { ContactAvatar } from '@/components/contact-avatar'
 import { ContactDialog } from '@/components/contact-dialog'
+import { ContactFacts } from '@/components/contact-facts'
 import { DeleteButton } from '@/components/delete-button'
 import { ErrorText } from '@/components/error-text'
-import { type FactList, Facts, FactSection } from '@/components/fact-section'
+import { FactSection } from '@/components/fact-section'
 import { PageHeader } from '@/components/page-header'
 import { QueryStatus } from '@/components/query-status'
 import { Button } from '@/components/ui/button'
 import { useToday } from '@/hooks/use-today'
-import { formatAddress, mapsUrl } from '@/lib/address'
-import { formatBirthday } from '@/lib/birthdays'
-import { type Contact, fullName, phoneUrl } from '@/lib/contact'
+import { fullName } from '@/lib/contact'
 import { contactsQuery, useChangeContacts } from '@/lib/contacts'
 import { CHANGE_ERROR } from '@/lib/messages'
 
@@ -38,7 +37,6 @@ export function ContactPage() {
     )
   }
 
-  const facts = contactFacts(contact, today)
   return (
     <>
       <PageHeader title="Kontakt" backTo="/contacts" />
@@ -57,11 +55,7 @@ export function ContactPage() {
           </Button>
         }
       >
-        {facts.some(([, value]) => value) ? (
-          <Facts facts={facts} />
-        ) : (
-          <p className="px-4 py-3 text-muted-foreground">Noch nichts eingetragen.</p>
-        )}
+        <ContactFacts contact={contact} today={today} />
       </FactSection>
       {editing && (
         <ContactDialog
@@ -82,38 +76,5 @@ export function ContactPage() {
         />
       )}
     </>
-  )
-}
-
-const contactFacts = (contact: Contact, today: string): FactList => {
-  const { phone, email, note } = contact
-  const address = formatAddress(contact)
-  return [
-    ['Telefon', phone && <FactLink href={phoneUrl(phone)}>{phone}</FactLink>],
-    ['E-Mail', email && <FactLink href={`mailto:${email}`}>{email}</FactLink>],
-    [
-      'Adresse',
-      address && (
-        <FactLink href={mapsUrl(contact)} target="_blank">
-          {address}
-        </FactLink>
-      ),
-    ],
-    ['Geburtstag', formatBirthday(contact, today)],
-    ['Notiz', note],
-  ]
-}
-
-interface FactLinkProps {
-  href: string
-  target?: string
-  children: ReactNode
-}
-
-function FactLink({ href, target, children }: FactLinkProps) {
-  return (
-    <a href={href} target={target} rel="noreferrer" className="text-primary underline">
-      {children}
-    </a>
   )
 }

@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { DeleteButton } from '@/components/delete-button'
 import { ErrorText } from '@/components/error-text'
@@ -8,8 +9,17 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { CENTERED } from '@/lib/image-position'
+import { fullName } from '@/lib/contact'
+import { contactsQuery } from '@/lib/contacts'
 import { newRow } from '@/lib/new-row'
-import { type Pet, type PetChange, type PetTreatment, petSpecies, speciesLabels } from '@/lib/pet'
+import {
+  parseChipNumber,
+  type Pet,
+  type PetChange,
+  type PetTreatment,
+  petSpecies,
+  speciesLabels,
+} from '@/lib/pet'
 import { TREATMENT_REMINDER } from '@/lib/reminders'
 import { parseAmount } from '@/lib/units'
 
@@ -32,6 +42,18 @@ export function PetDialog({ pet, today, onChange, onChangePhoto, onClose }: PetD
   const [name, setName] = useState(pet?.name ?? '')
   const [species, setSpecies] = useState(pet?.species ?? '')
   const [birthday, setBirthday] = useState(pet?.birthday ?? '')
+  const [chipText, setChipText] = useState(pet?.chip_number ?? '')
+  const [chipDate, setChipDate] = useState(pet?.chip_date ?? '')
+  const [chipLocation, setChipLocation] = useState(pet?.chip_location ?? '')
+  const [passportNumber, setPassportNumber] = useState(pet?.passport_number ?? '')
+  const [chosenVetId, setVetId] = useState(pet?.vet_id ?? null)
+  const chipNumber = parseChipNumber(chipText)
+  const contacts = useQuery(contactsQuery).data?.toSorted((a, b) =>
+    fullName(a).localeCompare(fullName(b), 'de'),
+  )
+  // The contact may have been deleted on another device.
+  const vetId =
+    contacts && !contacts.some(({ id }) => id === chosenVetId) ? null : chosenVetId
 
   function save() {
     const { id, created_at } = pet ?? newRow()
@@ -43,6 +65,11 @@ export function PetDialog({ pet, today, onChange, onChangePhoto, onClose }: PetD
         name: name.trim(),
         species: petSpecies.find((value) => value === species) ?? null,
         birthday: birthday || null,
+        chip_number: chipNumber ?? '',
+        chip_date: chipDate || null,
+        chip_location: chipLocation.trim(),
+        passport_number: passportNumber.trim(),
+        vet_id: vetId,
         image_position: position,
       },
     })
@@ -52,14 +79,14 @@ export function PetDialog({ pet, today, onChange, onChangePhoto, onClose }: PetD
   return (
     <FormDialog
       title={pet ? 'Haustier bearbeiten' : 'Haustier eintragen'}
-      disabled={!name.trim() || !species}
+      disabled={!name.trim() || !species || chipNumber === undefined}
       onSubmit={save}
       onClose={onClose}
       footer={
         pet && (
           <DeleteButton
             title="Haustier löschen?"
-            description={`„${pet.name}“ wird mit allen Gewichten und Behandlungen für alle im Haushalt gelöscht. Tierarzttermine bleiben unter „Termine“ stehen.`}
+            description={`„${pet.name}“ wird mit allen Gewichten, Impfungen und Behandlungen für alle im Haushalt gelöscht. Tierarzttermine bleiben unter „Termine“ stehen.`}
             onConfirm={() => {
               onChange({ type: 'delete', id: pet.id })
               onClose()
@@ -108,6 +135,54 @@ export function PetDialog({ pet, today, onChange, onChangePhoto, onClose }: PetD
           Nicht nötig. Ungefähr reicht, falls ihr ihn nicht genau wisst.
         </p>
       </div>
+      <div className="grid gap-2">
+        <TextField
+          label="Chipnummer"
+          aria-invalid={chipNumber === undefined}
+          inputMode="numeric"
+          placeholder="15 Ziffern"
+          value={chipText}
+          onChange={setChipText}
+        />
+        {chipNumber === undefined && <ErrorText>Die Chipnummer hat 15 Ziffern.</ErrorText>}
+      </div>
+      <DateField label="Chip eingesetzt am" max={today} value={chipDate} onChange={setChipDate} />
+      <TextField
+        label="Stelle des Chips"
+        placeholder="z. B. linke Halsseite"
+        maxLength={100}
+        value={chipLocation}
+        onChange={setChipLocation}
+      />
+      <TextField
+        label="Nummer des EU-Heimtierausweises"
+        maxLength={30}
+        value={passportNumber}
+        onChange={setPassportNumber}
+      />
+      {contacts && contacts.length > 0 ? (
+        <div className="grid gap-2">
+          <Label htmlFor="pet-vet">Tierarztpraxis</Label>
+          <NativeSelect
+            id="pet-vet"
+            className="w-full"
+            value={vetId ?? ''}
+            onChange={(event) => setVetId(event.target.value || null)}
+          >
+            <NativeSelectOption value="">Keine</NativeSelectOption>
+            {contacts.map((contact) => (
+              <NativeSelectOption key={contact.id} value={contact.id}>
+                {fullName(contact)}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+          <p className="text-sm text-muted-foreground">Neue Praxen legt ihr unter „Kontakte“ an.</p>
+        </div>
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          Die Tierarztpraxis könnt ihr hier auswählen, sobald sie unter „Kontakte“ steht.
+        </p>
+      )}
     </FormDialog>
   )
 }
@@ -195,7 +270,7 @@ export function TreatmentDialog({ pet, treatment, today, onChange, onClose }: Tr
     >
       <TextField
         label="Behandlung"
-        placeholder="z. B. Wurmkur oder Impfung"
+        placeholder="z. B. Wurmkur oder Zeckenschutz"
         value={name}
         onChange={setName}
       />

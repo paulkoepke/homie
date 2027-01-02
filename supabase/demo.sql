@@ -183,8 +183,10 @@ begin
   select h, v_pet, today - n * 45, (array[4.3, 4.4, 4.4, 4.2, 4.1, 4.2, 4.0, 3.9])[n + 1]
   from generate_series(0, 7) as n;
   insert into public.pet_treatments (household_id, pet_id, name, last_date, due_date, remind_before) values
-    (h, v_pet, 'Impfung', today - 340, today + 25, 1440),
     (h, v_pet, 'Wurmkur', today - 70, today + 20, null);
+  insert into public.pet_vaccinations (household_id, pet_id, date, diseases, vaccine, practice, valid_until, remind_before) values
+    (h, v_pet, today - 340, '{cat-flu,panleukopenia}', 'Purevax RCP', 'Tierarztpraxis am Park', today + 25, 40320),
+    (h, v_pet, today - 340, '{rabies}', 'Purevax Rabies', 'Tierarztpraxis am Park', today + 755, 40320);
 
   -- Vacation
   insert into public.vacation_allowances (household_id, person_id, year, days, carried_over)

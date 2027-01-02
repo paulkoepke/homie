@@ -52,6 +52,9 @@ Hepatyrix, Mencevax, Meningitec, Rabivac, Typherix).
 
 Entries store the name and the diseases, not a reference to the list.
 
+The names for pets are in `src/lib/pet-vaccines.ts`. They are a selection of common ones without recommendations and were
+not checked against an official list.
+
 ## Public holidays
 
 They are calculated. Only new holidays and one-off ones of single states have to be added.

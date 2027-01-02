@@ -15,7 +15,7 @@ import { birthdayEntries } from '@/lib/birthdays'
 import { contactsQuery } from '@/lib/contacts'
 import { formatDate } from '@/lib/dates'
 import { CHANGE_ERROR } from '@/lib/messages'
-import { treatmentEntries } from '@/lib/pet'
+import { petEntries } from '@/lib/pet'
 import { petsQuery } from '@/lib/pets'
 
 export function AppointmentsPage() {
@@ -39,7 +39,7 @@ export function AppointmentsPage() {
     [
       ...nextOccurrences(appointments.data, today),
       ...birthdayEntries(contacts.data, pets.data, today),
-      ...treatmentEntries(pets.data, today),
+      ...petEntries(pets.data, today),
     ],
     today,
   )

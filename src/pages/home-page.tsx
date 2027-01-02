@@ -28,7 +28,7 @@ import { celebrateOnce } from '@/lib/effects'
 import { groupItems } from '@/lib/list-items'
 import { upcomingMealsQuery } from '@/lib/meal-plan'
 import { CHANGE_ERROR } from '@/lib/messages'
-import { treatmentEntries } from '@/lib/pet'
+import { petEntries } from '@/lib/pet'
 import { petsQuery } from '@/lib/pets'
 import { listItemsQuery, shoppingListsQuery } from '@/lib/shopping'
 import { storedUserMetadata } from '@/lib/supabase'
@@ -202,7 +202,7 @@ function NextAppointments({ today }: { today: string }) {
     [
       ...nextOccurrences(appointments.data ?? [], today),
       ...birthdayEntries(contacts.data ?? [], pets.data ?? [], today),
-      ...treatmentEntries(pets.data ?? [], today),
+      ...petEntries(pets.data ?? [], today),
     ],
     today,
   )

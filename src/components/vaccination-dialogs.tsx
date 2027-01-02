@@ -6,10 +6,11 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
+import { VaccineField } from '@/components/vaccine-field'
 import { formatLongDate } from '@/lib/dates'
 import type { HealthChange } from '@/lib/health'
 import { newRow } from '@/lib/new-row'
-import { searchVaccines, type VaccineProduct } from '@/lib/vaccine-products'
+import { vaccineProducts } from '@/lib/vaccine-products'
 import {
   combinations,
   diseaseLabels,
@@ -108,6 +109,9 @@ export function VaccinationDialog({
       }
     >
       <VaccineField
+        placeholder="Name im Impfpass, z. B. Comirnaty"
+        products={vaccineProducts}
+        diseaseName={diseaseName}
         value={vaccine}
         onChange={setVaccine}
         onPick={(product) => {
@@ -168,64 +172,6 @@ export function VaccinationDialog({
         )}
       </div>
     </FormDialog>
-  )
-}
-
-interface VaccineFieldProps {
-  value: string
-  onChange: (name: string) => void
-  onPick: (product: VaccineProduct) => void
-}
-
-/** Suggests known vaccines while typing. Any other name can be entered as well. */
-function VaccineField({ value, onChange, onPick }: VaccineFieldProps) {
-  const [isSearching, setIsSearching] = useState(false)
-  const [isPicked, setIsPicked] = useState(false)
-  const matches = isSearching ? searchVaccines(value).slice(0, 5) : []
-
-  function pick(product: VaccineProduct) {
-    setIsSearching(false)
-    setIsPicked(true)
-    onPick(product)
-  }
-
-  return (
-    <div className="grid gap-2">
-      <TextField
-        label="Impfstoff (optional)"
-        placeholder="Name im Impfpass, z. B. Comirnaty"
-        hint={isPicked && 'Bitte die markierten Krankheiten mit dem Impfpass vergleichen.'}
-        value={value}
-        onChange={(name) => {
-          setIsSearching(true)
-          onChange(name)
-        }}
-        onKeyDown={(event) => {
-          if (event.key !== 'Enter' || matches.length === 0) return
-          // Enter must not submit the surrounding form.
-          event.preventDefault()
-          pick(matches[0])
-        }}
-      />
-      {matches.length > 0 && (
-        <ul aria-label="Vorschläge" className="divide-y rounded-lg border">
-          {matches.map((product) => (
-            <li key={product.name}>
-              <button
-                type="button"
-                className="min-h-11 w-full px-3 py-2 text-left"
-                onClick={() => pick(product)}
-              >
-                {product.name}
-                <span className="block text-sm text-muted-foreground">
-                  {product.diseases.map(diseaseName).join(', ')}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
   )
 }
 

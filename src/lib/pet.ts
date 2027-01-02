@@ -1,6 +1,7 @@
 import type { AgendaEntry } from '@/lib/agenda'
 import { Constants } from '@/lib/database.types'
 import { formatLongDate } from '@/lib/dates'
+import { petDiseaseName, type PetVaccination, petVaccineStatuses } from '@/lib/pet-vaccines'
 import type { Row } from '@/lib/row'
 
 export type PetWeight = Row<'pet_weights'>
@@ -9,6 +10,7 @@ export type Pet = Row<'pets'> & {
   pet_weights: PetWeight[]
   /** Missing in data that an earlier version of the app kept on the device. */
   pet_treatments?: PetTreatment[]
+  pet_vaccinations?: PetVaccination[]
 }
 
 export type PetSpecies = NonNullable<Pet['species']>
@@ -24,12 +26,14 @@ export const speciesLabels: Record<PetSpecies, string> = {
 /** A change to a pet that can be stored and sent later. */
 export type PetChange =
   // The photo needs a connection and is saved on its own, see useSavePetPhoto.
-  | { type: 'save'; pet: Omit<Pet, 'pet_weights' | 'pet_treatments' | 'image_path'> }
+  | { type: 'save'; pet: Omit<Pet, 'pet_weights' | 'pet_treatments' | 'pet_vaccinations' | 'image_path'> }
   | { type: 'delete'; id: string }
   | { type: 'add-weight'; weight: PetWeight }
   | { type: 'delete-weight'; id: string }
   | { type: 'save-treatment'; treatment: PetTreatment }
   | { type: 'delete-treatment'; id: string }
+  | { type: 'save-vaccination'; vaccination: PetVaccination }
+  | { type: 'delete-vaccination'; id: string }
 
 /** Applying a change twice gives the same result as applying it once. */
 export function applyPetChange(pets: Pet[], change: PetChange): Pet[] {
@@ -37,8 +41,14 @@ export function applyPetChange(pets: Pet[], change: PetChange): Pet[] {
     case 'save': {
       const known = pets.find(({ id }) => id === change.pet.id)
       const others = pets.filter((pet) => pet !== known)
-      const { image_path = null, pet_weights = [], pet_treatments = [] } = known ?? {}
-      return [...others, { ...change.pet, image_path, pet_weights, pet_treatments }]
+      const {
+        image_path = null,
+        pet_weights = [],
+        pet_treatments = [],
+        pet_vaccinations = [],
+      } = known ?? {}
+      const kept = { image_path, pet_weights, pet_treatments, pet_vaccinations }
+      return [...others, { ...change.pet, ...kept }]
     }
     case 'delete':
       return pets.filter(({ id }) => id !== change.id)
@@ -64,6 +74,17 @@ export function applyPetChange(pets: Pet[], change: PetChange): Pet[] {
         ...pet,
         pet_treatments: (pet.pet_treatments ?? []).filter(({ id }) => id !== change.id),
       }))
+    case 'save-vaccination':
+      return pets.map((pet) => {
+        if (pet.id !== change.vaccination.pet_id) return pet
+        const others = (pet.pet_vaccinations ?? []).filter(({ id }) => id !== change.vaccination.id)
+        return { ...pet, pet_vaccinations: [...others, change.vaccination] }
+      })
+    case 'delete-vaccination':
+      return pets.map((pet) => ({
+        ...pet,
+        pet_vaccinations: (pet.pet_vaccinations ?? []).filter(({ id }) => id !== change.id),
+      }))
   }
 }
 
@@ -80,8 +101,8 @@ export function formatDue(dueDate: string, today: string): string {
   return `${dueDate < today ? 'Überfällig seit' : 'Fällig am'} ${formatLongDate(dueDate)}`
 }
 
-/** What pets need next, to be shown among the appointments. Stays on today while it is overdue. */
-export const treatmentEntries = (pets: Pet[], today: string): AgendaEntry[] =>
+/** Stays on today while it is overdue. */
+const treatmentEntries = (pets: Pet[], today: string): AgendaEntry[] =>
   pets.flatMap((pet) =>
     (pet.pet_treatments ?? []).flatMap(({ id, name, due_date }) =>
       due_date
@@ -99,6 +120,45 @@ export const treatmentEntries = (pets: Pet[], today: string): AgendaEntry[] =>
         : [],
     ),
   )
+
+/** The digits of a chip number, undefined if there are not exactly 15. Empty stays empty. */
+export function parseChipNumber(text: string): string | undefined {
+  const digits = text.replace(/[\s.-]/g, '')
+  return /^(\d{15})?$/.test(digits) ? digits : undefined
+}
+
+/** "276098102345678" becomes "276 0981 0234 5678". */
+export const formatChipNumber = (digits: string) =>
+  digits.replace(/^(\d{3})(\d{4})(\d{4})(\d{4})$/, '$1 $2 $3 $4')
+
+/** When vaccinations run out, one entry for all that end on the same day. */
+const vaccinationEntries = (pets: Pet[], today: string): AgendaEntry[] =>
+  pets.flatMap((pet) => {
+    const statuses = petVaccineStatuses(pet.pet_vaccinations ?? [], today)
+    return [...new Set(statuses.map(({ validUntil }) => validUntil))].flatMap((date) => {
+      if (!date) return []
+      const ending = statuses.filter(({ validUntil }) => validUntil === date)
+      const names = ending.map(({ disease }) => petDiseaseName(disease)).join(', ')
+      const isExpired = date < today
+      return [
+        {
+          id: ending[0].last.id,
+          title: `Impfung für ${pet.name}`,
+          date: isExpired ? today : date,
+          time: null,
+          note: isExpired ? `${names}, abgelaufen am ${formatLongDate(date)}` : names,
+          category: 'vet' as const,
+          url: '/pet',
+        },
+      ]
+    })
+  })
+
+/** What pets need next, to be shown among the appointments. */
+export const petEntries = (pets: Pet[], today: string): AgendaEntry[] => [
+  ...treatmentEntries(pets, today),
+  ...vaccinationEntries(pets, today),
+]
 
 const count = (value: number, one: string, many: string) => `${value} ${value === 1 ? one : many}`
 

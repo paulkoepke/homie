@@ -1,10 +1,10 @@
 import { expect, it } from 'vitest'
 import { searchVaccines, vaccineProducts } from './vaccine-products'
 
-const names = (text: string) => searchVaccines(text).map(({ name }) => name)
+const names = (text: string) => searchVaccines(text, vaccineProducts).map(({ name }) => name)
 
 it('finds a name however it is written in the card', () => {
-  expect(searchVaccines('COMIRNATY')).toEqual([{ name: 'Comirnaty', diseases: ['covid'] }])
+  expect(searchVaccines('COMIRNATY', vaccineProducts)).toEqual([{ name: 'Comirnaty', diseases: ['covid'] }])
   expect(names('fsme immun')).toEqual(['FSME-Immun'])
   expect(names('MMRVaxPro')).toEqual(['M-M-RVAXPRO'])
   expect(names('ipv merieux')).toEqual(['IPV Mérieux'])

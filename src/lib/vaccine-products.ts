@@ -95,11 +95,11 @@ const simplify = (text: string) =>
     .replace(/[^a-z0-9]/g, '')
 
 /** Names containing the text, the ones starting with it first. */
-export function searchVaccines(text: string): VaccineProduct[] {
+export function searchVaccines<T extends { name: string }>(text: string, products: T[]): T[] {
   const search = simplify(text)
   if (!search) return []
-  const position = ({ name }: VaccineProduct) => simplify(name).indexOf(search)
-  return vaccineProducts
+  const position = ({ name }: T) => simplify(name).indexOf(search)
+  return products
     .filter((product) => position(product) >= 0)
     .sort((a, b) => Number(position(a) > 0) - Number(position(b) > 0))
 }

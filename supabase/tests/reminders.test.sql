@@ -1,7 +1,7 @@
 -- Push subscriptions and due reminders.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(33);
+select plan(36);
 
 -- Rolled back at the end, so nothing here is ever sent.
 delete from net.http_request_queue;
@@ -206,6 +206,30 @@ select throws_ok(
   $$insert into public.pet_treatments (pet_id, name, remind_before)
     values ('60000000-0000-0000-0000-000000000001', 'x', 0)$$,
   '23514', null, 'a reminder needs a due date');
+
+-- Vaccinations of pets: only the latest against a disease, one for all that end on the same day.
+delete from net.http_request_queue;
+insert into public.pet_vaccinations (pet_id, date, diseases, vaccine, valid_until, remind_before)
+select '60000000-0000-0000-0000-000000000001', pg_temp.berlin()::date - ago, diseases, vaccine,
+  pg_temp.berlin()::date + 28, pg_temp.minutes_to_nine() + 28 * 1440
+from (values
+  (300, '{leptospirosis}'::text[], 'L4'),
+  (300, '{parainfluenza}', 'Pi'),
+  (700, '{leptospirosis}', 'Old')
+) as v (ago, diseases, vaccine);
+select private.send_due_reminders();
+select results_eq(
+  $$select n ->> 'title', n ->> 'body', n ->> 'url' from (
+      select convert_from(body, 'utf8')::jsonb -> 'notification' as n from net.http_request_queue) q$$,
+  $$values ('Impfung für Bello',
+    'Gültig bis ' || to_char(pg_temp.berlin()::date + 28, 'DD.MM.YYYY') || ': L4, Pi', '/pet')$$,
+  'vaccinations of pets are sent together before they run out');
+select private.send_due_reminders();
+select is((select count(*) from net.http_request_queue), 1::bigint, 'only once for each end');
+select throws_ok(
+  $$insert into public.pet_vaccinations (pet_id, date, diseases, remind_before)
+    values ('60000000-0000-0000-0000-000000000001', '2027-01-04', '{rabies}', 0)$$,
+  '23514', null, 'a reminder needs an end');
 
 insert into net._http_response (id, status_code, content) values
   (-1, 200, '{"gone": ["https://push.example/1"]}'), (-2, 200, '<html>'), (-3, 200, '{}');

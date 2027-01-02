@@ -6,6 +6,8 @@ const ALL_DAY_TIME = '09:00'
 export const DEFAULT_REMINDER = MINUTES_PER_DAY
 /** Leaves time to get an appointment at the vet. */
 export const TREATMENT_REMINDER = 7 * MINUTES_PER_DAY
+/** Vaccinations of pets must not run out, or rabies shots only count again after three weeks. */
+export const VACCINATION_REMINDER = 28 * MINUTES_PER_DAY
 /** Leaves time to get an appointment at the garage, the later ones are for a date that is closer. */
 const INSPECTION_REMINDERS = [28 * MINUTES_PER_DAY, 7 * MINUTES_PER_DAY]
 

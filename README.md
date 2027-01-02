@@ -40,7 +40,8 @@ and the recommendations and vaccine data it contains may be outdated or incomple
 - **Planning:** appointments, todo lists, countdowns, a vacation calendar with the public holidays of the German states
 - **Money:** shared expenses, subscriptions with cancellation dates, a German net salary calculator
 - **Home:** monthly housing costs, meter readings with projected costs, cars with nearby fuel prices,
-  pets with weight and treatments, expiry dates of identity cards, passports and driving licenses
+  pets with weight, vaccination card, chip number and treatments, expiry dates of identity cards, passports and
+  driving licenses
 - **Health:** preventive checks recommended in Germany and a vaccination card, visible only to the own account
 - **Communication:** group chat, contacts with birthdays, push notifications
 - **Administration:** several households per installation, pages to manage accounts and households
@@ -49,7 +50,7 @@ and the recommendations and vaccine data it contains may be outdated or incomple
 
 <img src="docs/screenshots/appointments.webp" width="24%" alt="Upcoming appointments with people and categories">
 <img src="docs/screenshots/vacation.webp" width="24%" alt="Vacation calendar with the remaining days per person">
-<img src="docs/screenshots/pet.webp" width="24%" alt="Page of the cat with photo, weight and treatments">
+<img src="docs/screenshots/pet.webp" width="24%" alt="Page of the cat with photo, weight and vaccination card">
 <img src="docs/screenshots/chat.webp" width="24%" alt="Group chat">
 
 <img src="docs/screenshots/expense-list.webp" width="24%" alt="Shared expenses of a weekend trip">
@@ -64,6 +65,7 @@ and the recommendations and vaccine data it contains may be outdated or incomple
 
 <img src="docs/screenshots/documents.webp" width="24%" alt="Identity documents of the household, sorted by when they expire">
 <img src="docs/screenshots/vacation-dialog.webp" width="24%" alt="Dialog of a vacation with a warning about a passport that expires soon">
+<img src="docs/screenshots/pet-vaccinations.webp" width="24%" alt="Vaccination card of the cat with every entry">
 
 [See all screenshots](docs/screenshots)
 

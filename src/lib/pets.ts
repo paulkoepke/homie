@@ -7,13 +7,13 @@ import { supabase } from '@/lib/supabase'
 
 export const PETS_KEY = ['pets']
 
-/** The app shows one pet with all its weights and treatments, the database could hold more. */
+/** The app shows one pet with all its weights, treatments and vaccinations, the database could hold more. */
 export const petsQuery = queryOptions({
   queryKey: PETS_KEY,
   queryFn: async (): Promise<Pet[]> => {
     const { data } = await supabase
       .from('pets')
-      .select('*, pet_weights (*), pet_treatments (*)')
+      .select('*, pet_weights (*), pet_treatments (*), pet_vaccinations (*)')
       .order('created_at')
       .throwOnError()
     // Without this, a reload would undo pending changes on the screen.
@@ -51,6 +51,12 @@ async function sendChange(change: PetChange): Promise<void> {
       break
     case 'delete-treatment':
       await supabase.from('pet_treatments').delete().eq('id', change.id).throwOnError()
+      break
+    case 'save-vaccination':
+      await supabase.from('pet_vaccinations').upsert(change.vaccination).throwOnError()
+      break
+    case 'delete-vaccination':
+      await supabase.from('pet_vaccinations').delete().eq('id', change.id).throwOnError()
       break
   }
 }

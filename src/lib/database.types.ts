@@ -591,6 +591,32 @@ isOneToOne: false
       referencedColumns: ["id","household_id"]
     }
                   ]
+                },"pet_vaccinations": {
+                  Row: {
+                    "batch": string,"created_at": string,"date": string,"diseases": (string)[],"household_id": string,"id": string,"pet_id": string,"practice": string,"remind_before": number | null,"vaccine": string,"valid_from": string | null,"valid_until": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "batch"?: string,"created_at"?: string,"date": string,"diseases": (string)[],"household_id"?: string,"id"?: string,"pet_id": string,"practice"?: string,"remind_before"?: number | null,"vaccine"?: string,"valid_from"?: string | null,"valid_until"?: string | null
+                  }
+                  Update: {
+                    "batch"?: string,"created_at"?: string,"date"?: string,"diseases"?: (string)[],"household_id"?: string,"id"?: string,"pet_id"?: string,"practice"?: string,"remind_before"?: number | null,"vaccine"?: string,"valid_from"?: string | null,"valid_until"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pet_vaccinations_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pet_vaccinations_pet_id_household_id_fkey"
+      columns: ["pet_id","household_id"]
+isOneToOne: false
+      referencedRelation: "pets"
+      referencedColumns: ["id","household_id"]
+    }
+                  ]
                 },"pet_weights": {
                   Row: {
                     "created_at": string,"date": string,"household_id": string,"id": string,"kilograms": number,"pet_id": string
@@ -619,14 +645,14 @@ isOneToOne: false
                   ]
                 },"pets": {
                   Row: {
-                    "birthday": string | null,"created_at": string,"household_id": string,"id": string,"image_path": string | null,"image_position": number,"name": string,"species": Database["public"]['Enums']["pet_species"] | null
+                    "birthday": string | null,"chip_date": string | null,"chip_location": string,"chip_number": string,"created_at": string,"household_id": string,"id": string,"image_path": string | null,"image_position": number,"name": string,"passport_number": string,"species": Database["public"]['Enums']["pet_species"] | null,"vet_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "birthday"?: string | null,"created_at"?: string,"household_id"?: string,"id"?: string,"image_path"?: string | null,"image_position"?: number,"name": string,"species"?: Database["public"]['Enums']["pet_species"] | null
+                    "birthday"?: string | null,"chip_date"?: string | null,"chip_location"?: string,"chip_number"?: string,"created_at"?: string,"household_id"?: string,"id"?: string,"image_path"?: string | null,"image_position"?: number,"name": string,"passport_number"?: string,"species"?: Database["public"]['Enums']["pet_species"] | null,"vet_id"?: string | null
                   }
                   Update: {
-                    "birthday"?: string | null,"created_at"?: string,"household_id"?: string,"id"?: string,"image_path"?: string | null,"image_position"?: number,"name"?: string,"species"?: Database["public"]['Enums']["pet_species"] | null
+                    "birthday"?: string | null,"chip_date"?: string | null,"chip_location"?: string,"chip_number"?: string,"created_at"?: string,"household_id"?: string,"id"?: string,"image_path"?: string | null,"image_position"?: number,"name"?: string,"passport_number"?: string,"species"?: Database["public"]['Enums']["pet_species"] | null,"vet_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -635,6 +661,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "households"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pets_vet_id_household_id_fkey"
+      columns: ["vet_id","household_id"]
+isOneToOne: false
+      referencedRelation: "contacts"
+      referencedColumns: ["id","household_id"]
     }
                   ]
                 },"push_subscriptions": {

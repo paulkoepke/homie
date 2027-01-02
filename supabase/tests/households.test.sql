@@ -68,6 +68,8 @@ create function pg_temp.fill() returns void language sql as $$
     select id, '2027-01-04', 4 from public.pets where household_id = private.household_id();
   insert into public.pet_treatments (pet_id, name)
     select id, 'Wurmkur' from public.pets where household_id = private.household_id();
+  insert into public.pet_vaccinations (pet_id, date, diseases)
+    select id, '2027-01-04', '{rabies}' from public.pets where household_id = private.household_id();
   insert into public.cars (name) values ('Auto');
   insert into public.contacts (first_name) values ('Alex');
   insert into public.chat_messages (text) values ('Hallo');
