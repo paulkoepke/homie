@@ -31,6 +31,9 @@ the phone and works offline for the most part.
 The interface is in German. This repository is a snapshot, development continues in a private one. The people and data
 in the screenshots are made up.
 
+The health features are meant as a personal overview. Homie is not a medical device and does not replace medical advice,
+and the recommendations and vaccine data it contains may be outdated or incomplete.
+
 ## Features
 
 - **Food:** recipes with ingredients and nutrition, a weekly meal plan, shopping lists sorted by store section

@@ -162,7 +162,7 @@ within six months after it (`travelWarnings()` in `src/lib/identity-document.ts`
 The recommendations for Germany are in `src/lib/health-checks.ts` and `src/lib/vaccines.ts`. They depend on the birthday
 and the choice of checks in the profile. The database only stores when something was last done, no results. Vaccinations
 count as overdue only after an earlier entry, otherwise as missing. Dates set by hand take precedence over the
-recommendation.
+recommendation. The vaccine names suggested in the form are in `src/lib/vaccine-products.ts`.
 
 The app calculates the days of the next reminders and stores them in `health_profiles` whenever the profile or one of the
 two pages is open (`src/hooks/use-health-reminders.ts`). The `pg_cron` job `private.send_health_reminders()` sends them at

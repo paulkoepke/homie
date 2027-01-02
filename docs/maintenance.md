@@ -8,6 +8,7 @@ have to be checked by hand.
 | [Net salary](#net-salary) | January, and when the plan for 2027 is published | `src/lib/wage-tax.ts`, `src/lib/net-salary.ts` | not recorded |
 | [Preventive checks](#preventive-checks) | Twice a year | `src/lib/health-checks.ts` | 2027-01-02 |
 | [Vaccinations](#vaccinations) | End of January and in summer | `src/lib/vaccines.ts` | 2027-01-02 |
+| [Vaccine names](#vaccine-names) | Once a year, in autumn | `src/lib/vaccine-products.ts` | 2027-01-02 |
 | [Public holidays](#public-holidays) | January | `src/lib/holidays.ts` | not recorded |
 
 ## Net salary
@@ -40,6 +41,16 @@ The list contains the standard vaccinations for adults recommended by the STIKO.
 Epidemiologisches Bulletin 4 in January. Changes during the year are published in other issues.
 
 Recommendations for jobs, travels, pregnancy or illnesses are left out.
+
+## Vaccine names
+
+The list contains the trade names suggested when adding a vaccination, with the diseases they protect against. Source
+for current ones: the [lists of the PEI](https://www.pei.de/DE/arzneimittel/impfstoffe/impfstoffe-node.html) for each
+disease, some of them with several pages. Names that are no longer sold are missing there, but still appear in old
+vaccination cards, so they should stay in the list. They come from the EMA, and a few from Wikipedia (Gen H-B-Vax,
+Hepatyrix, Mencevax, Meningitec, Rabivac, Typherix).
+
+Entries store the name and the diseases, not a reference to the list.
 
 ## Public holidays
 
