@@ -9,8 +9,11 @@ import { colorClasses, colorLabels } from '@/components/person-colors'
 import { ColorDot } from '@/components/person-tag'
 import { QueryStatus } from '@/components/query-status'
 import { Button } from '@/components/ui/button'
+import { SwitchField } from '@/components/vacation-dialogs'
+import { hasPush } from '@/lib/features'
 import { CHANGE_ERROR } from '@/lib/messages'
 import { newRow } from '@/lib/new-row'
+import { useProfile } from '@/lib/profile'
 import { cn } from '@/lib/utils'
 import {
   type PersonColor,
@@ -20,7 +23,7 @@ import {
 } from '@/lib/vacation'
 import { useChangeVacations, vacationsQuery } from '@/lib/vacations'
 
-/** The people of the household with their colors, for appointments and vacations. */
+/** The people of the household with their colors, for appointments, vacations and identity documents. */
 export function PeopleSection() {
   const people = useQuery(vacationsQuery)
   const change = useChangeVacations()
@@ -59,7 +62,7 @@ export function PeopleSection() {
         )}
       </FactSection>
       <p className="mt-2 text-sm text-muted-foreground">
-        Die Farben gelten bei Terminen, beim Urlaub und in der Woche, für alle im Haushalt.
+        Die Farben gelten bei Terminen, Ausweisen, beim Urlaub und in der Woche, für alle im Haushalt.
       </p>
       {change.isError && <ErrorText>{CHANGE_ERROR}</ErrorText>}
       {(openId === 'new' || openPerson) && (
@@ -91,9 +94,30 @@ function PersonDialog({ person, people, onChange, onClose }: PersonDialogProps) 
       personColors[0],
   )
 
+  const userId = useProfile()?.id
+  const wasMe = userId !== undefined && person?.user_id === userId
+  const [isMe, setIsMe] = useState(wasMe)
+
   function save() {
-    const { id, created_at } = person ?? newRow()
-    onChange({ type: 'save-person', person: { id, created_at, name: name.trim(), color } })
+    const { id, created_at, user_id } = person ?? { ...newRow(), user_id: null }
+    if (isMe && !wasMe) {
+      // Everyone is only one person.
+      for (const { id, created_at, name, color, user_id } of people) {
+        if (user_id === userId) {
+          onChange({ type: 'save-person', person: { id, created_at, name, color, user_id: null } })
+        }
+      }
+    }
+    onChange({
+      type: 'save-person',
+      person: {
+        id,
+        created_at,
+        name: name.trim(),
+        color,
+        user_id: isMe === wasMe ? user_id : isMe && userId ? userId : null,
+      },
+    })
   }
 
   return (
@@ -106,7 +130,7 @@ function PersonDialog({ person, people, onChange, onClose }: PersonDialogProps) 
         person && (
           <DeleteButton
             title={`${person.name} löschen?`}
-            description="Alle eingetragenen Urlaube der Person werden mit gelöscht. Ihre Termine bleiben, aber ohne Farbe."
+            description="Alle eingetragenen Urlaube der Person werden mit gelöscht. Ihre Termine und Ausweise bleiben, aber ohne Person."
             onConfirm={() => {
               onChange({ type: 'delete-person', id: person.id })
               onClose()
@@ -139,6 +163,16 @@ function PersonDialog({ person, people, onChange, onClose }: PersonDialogProps) 
           ))}
         </div>
       </fieldset>
+      {hasPush && userId && (
+        <div className="grid gap-1">
+          <SwitchField label="Das bin ich" checked={isMe} onChange={setIsMe} />
+          <p className="text-sm text-muted-foreground">
+            {person?.user_id && !wasMe
+              ? 'Gehört gerade zu einem anderen Konto.'
+              : 'Erinnerungen an deine Ausweise bekommst dann nur du.'}
+          </p>
+        </div>
+      )}
     </FormDialog>
   )
 }

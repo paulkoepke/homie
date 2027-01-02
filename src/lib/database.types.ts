@@ -371,6 +371,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"identity_documents": {
+                  Row: {
+                    "created_at": string,"expiry_date": string,"household_id": string,"id": string,"kind": Database["public"]['Enums']["identity_document_kind"],"name": string,"person_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"expiry_date": string,"household_id"?: string,"id"?: string,"kind": Database["public"]['Enums']["identity_document_kind"],"name"?: string,"person_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"expiry_date"?: string,"household_id"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["identity_document_kind"],"name"?: string,"person_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "identity_documents_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "identity_documents_person_id_household_id_fkey"
+      columns: ["person_id","household_id"]
+isOneToOne: false
+      referencedRelation: "people"
+      referencedColumns: ["id","household_id"]
+    }
+                  ]
                 },"ingredients": {
                   Row: {
                     "category_id": string,"created_at": string,"default_unit": Database["public"]['Enums']["unit"] | null,"household_id": string,"id": string,"is_pantry": boolean,"name": string
@@ -521,14 +547,14 @@ isOneToOne: false
                   ]
                 },"people": {
                   Row: {
-                    "color": Database["public"]['Enums']["person_color"],"created_at": string,"household_id": string,"id": string,"name": string
+                    "color": Database["public"]['Enums']["person_color"],"created_at": string,"household_id": string,"id": string,"name": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "color": Database["public"]['Enums']["person_color"],"created_at"?: string,"household_id"?: string,"id"?: string,"name": string
+                    "color": Database["public"]['Enums']["person_color"],"created_at"?: string,"household_id"?: string,"id"?: string,"name": string,"user_id"?: string | null
                   }
                   Update: {
-                    "color"?: Database["public"]['Enums']["person_color"],"created_at"?: string,"household_id"?: string,"id"?: string,"name"?: string
+                    "color"?: Database["public"]['Enums']["person_color"],"created_at"?: string,"household_id"?: string,"id"?: string,"name"?: string,"user_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -939,7 +965,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "appointment_category": "general"|"doctor"|"vet"|"home"|"leisure"|"travel"|"inspection"|"waste","german_state": "BW"|"BY"|"BE"|"BB"|"HB"|"HH"|"HE"|"MV"|"NI"|"NW"|"RP"|"SL"|"SN"|"ST"|"SH"|"TH","meter_kind": "electricity"|"gas"|"water"|"hot_water"|"heat"|"other","person_color": "blue"|"orange"|"green"|"pink"|"purple"|"teal"|"yellow"|"red","pet_species": "dog"|"cat"|"rabbit","repeat_unit": "day"|"week"|"month"|"year","shopping_list": "supermarket"|"drugstore"|"hardware_store"|"other","unit": "g"|"kg"|"ml"|"l"|"piece"|"pack"|"can"|"jar"|"bunch"|"clove"|"slice"|"tbsp"|"tsp"|"pinch"
+            "appointment_category": "general"|"doctor"|"vet"|"home"|"leisure"|"travel"|"inspection"|"waste","german_state": "BW"|"BY"|"BE"|"BB"|"HB"|"HH"|"HE"|"MV"|"NI"|"NW"|"RP"|"SL"|"SN"|"ST"|"SH"|"TH","identity_document_kind": "id_card"|"passport"|"driving_license"|"other","meter_kind": "electricity"|"gas"|"water"|"hot_water"|"heat"|"other","person_color": "blue"|"orange"|"green"|"pink"|"purple"|"teal"|"yellow"|"red","pet_species": "dog"|"cat"|"rabbit","repeat_unit": "day"|"week"|"month"|"year","shopping_list": "supermarket"|"drugstore"|"hardware_store"|"other","unit": "g"|"kg"|"ml"|"l"|"piece"|"pack"|"can"|"jar"|"bunch"|"clove"|"slice"|"tbsp"|"tsp"|"pinch"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1055,7 +1081,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "appointment_category": ["general", "doctor", "vet", "home", "leisure", "travel", "inspection", "waste"],"german_state": ["BW", "BY", "BE", "BB", "HB", "HH", "HE", "MV", "NI", "NW", "RP", "SL", "SN", "ST", "SH", "TH"],"meter_kind": ["electricity", "gas", "water", "hot_water", "heat", "other"],"person_color": ["blue", "orange", "green", "pink", "purple", "teal", "yellow", "red"],"pet_species": ["dog", "cat", "rabbit"],"repeat_unit": ["day", "week", "month", "year"],"shopping_list": ["supermarket", "drugstore", "hardware_store", "other"],"unit": ["g", "kg", "ml", "l", "piece", "pack", "can", "jar", "bunch", "clove", "slice", "tbsp", "tsp", "pinch"]
+            "appointment_category": ["general", "doctor", "vet", "home", "leisure", "travel", "inspection", "waste"],"german_state": ["BW", "BY", "BE", "BB", "HB", "HH", "HE", "MV", "NI", "NW", "RP", "SL", "SN", "ST", "SH", "TH"],"identity_document_kind": ["id_card", "passport", "driving_license", "other"],"meter_kind": ["electricity", "gas", "water", "hot_water", "heat", "other"],"person_color": ["blue", "orange", "green", "pink", "purple", "teal", "yellow", "red"],"pet_species": ["dog", "cat", "rabbit"],"repeat_unit": ["day", "week", "month", "year"],"shopping_list": ["supermarket", "drugstore", "hardware_store", "other"],"unit": ["g", "kg", "ml", "l", "piece", "pack", "can", "jar", "bunch", "clove", "slice", "tbsp", "tsp", "pinch"]
           }
         }
 } as const

@@ -9,6 +9,7 @@ import {
   HeartPulse,
   Hourglass,
   House,
+  IdCard,
   KeyRound,
   ListTodo,
   type LucideIcon,
@@ -99,6 +100,13 @@ export const tabItems: NavItem[] = [
     label: 'Abos',
     icon: Repeat,
     sections: ['/subscriptions'],
+  },
+  {
+    id: 'documents',
+    to: '/documents',
+    label: 'Ausweise',
+    icon: IdCard,
+    sections: ['/documents'],
   },
   {
     id: 'health-checks',

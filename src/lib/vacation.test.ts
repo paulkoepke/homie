@@ -29,6 +29,7 @@ const anna: VacationPerson = {
   id: 'anna',
   name: 'Anna',
   color: 'blue',
+  user_id: null,
   created_at,
   vacation_allowances: [{ person_id: 'anna', year: 2027, days: 30, carried_over: 2.5 }],
   vacations: [vacation('2027-05-03', '2027-05-07')],

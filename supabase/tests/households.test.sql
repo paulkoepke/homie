@@ -1,7 +1,7 @@
 -- Two households: neither can see, change or point to anything of the other.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(29);
+select plan(30);
 
 -- Start empty, rolled back at the end.
 delete from public.households;
@@ -94,6 +94,7 @@ create function pg_temp.fill() returns void language sql as $$
   insert into public.meters (name, kind, unit) values ('Strom', 'electricity', 'kWh');
   insert into public.meter_readings (meter_id, date, value)
     select id, '2027-01-04', 5 from public.meters where household_id = private.household_id();
+  insert into public.identity_documents (kind, expiry_date) values ('passport', '2030-01-04');
   insert into public.health_profiles (birthday) values ('1980-05-01');
   insert into public.health_checks (check_id) values ('skin');
   insert into public.vaccinations (date, diseases) values ('2027-01-04', '{tetanus}');
@@ -186,6 +187,9 @@ select throws_ok(
 select throws_ok(
   $$update public.appointments set car_id = (data ->> 'id')::uuid from foreign_rows where name = 'cars'$$,
   '23503', null, 'or to cars of others');
+select throws_ok(
+  $$update public.identity_documents set person_id = (data ->> 'id')::uuid from foreign_rows where foreign_rows.name = 'people'$$,
+  '23503', null, 'documents cannot belong to people of others');
 select throws_ok(
   $$insert into public.meal_plan (date, recipe_id)
     select '2027-01-05', (data ->> 'id')::uuid from foreign_rows where name = 'recipes'$$,

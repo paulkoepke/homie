@@ -49,8 +49,10 @@ begin
   insert into public.households (id, name) values (h, 'Familie Mustermann');
   insert into private.household_members (user_id, household_id) values (u_max, h), (u_erika, h);
   insert into private.admins (user_id) values (u_max);
-  insert into public.people (id, household_id, name, color) values
-    (p_max, h, 'Max', 'blue'), (p_erika, h, 'Erika', 'orange');
+  -- Instead of the ones added with the accounts, for the known ids.
+  delete from public.people where household_id = h;
+  insert into public.people (id, household_id, name, color, user_id) values
+    (p_max, h, 'Max', 'blue', u_max), (p_erika, h, 'Erika', 'orange', u_erika);
 
   -- Home and its monthly costs, with an earlier amount each
   update public.homes set residents = 2, street = 'Heidestraße', house_number = '17',
@@ -254,6 +256,11 @@ begin
       from generate_series(0, 19) as n
     ) as d;
   end loop;
+
+  -- Identity documents
+  insert into public.identity_documents (household_id, kind, expiry_date, person_id) values
+    (h, 'passport', today + 60, p_max), (h, 'id_card', today + 1500, p_max),
+    (h, 'id_card', today + 900, p_erika), (h, 'driving_license', today + 3000, p_erika);
 
   -- Preventive checks and vaccinations, each person only sees their own
   insert into public.health_profiles (household_id, user_id, birthday, checks_for) values

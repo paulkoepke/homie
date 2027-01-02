@@ -14,6 +14,7 @@ import { ConsumptionPage } from '@/pages/consumption-page'
 import { ContactPage } from '@/pages/contact-page'
 import { CountdownsPage } from '@/pages/countdowns-page'
 import { ContactsPage } from '@/pages/contacts-page'
+import { DocumentsPage } from '@/pages/documents-page'
 import { ExpenseListPage } from '@/pages/expense-list-page'
 import { ExpenseListsPage } from '@/pages/expense-lists-page'
 import { HealthChecksPage } from '@/pages/health-checks-page'
@@ -72,6 +73,7 @@ const router = createBrowserRouter([
       { path: 'expenses/:id', element: <ExpenseListPage /> },
       { path: 'countdowns', element: <CountdownsPage /> },
       { path: 'subscriptions', element: <SubscriptionsPage /> },
+      { path: 'documents', element: <DocumentsPage /> },
       { path: 'health-checks', element: <HealthChecksPage /> },
       { path: 'vaccinations', element: <VaccinationsPage /> },
       { path: 'net-salary', element: <NetSalaryPage /> },

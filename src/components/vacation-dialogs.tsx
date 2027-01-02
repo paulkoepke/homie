@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query'
 import { ChevronRight, Plus } from 'lucide-react'
 import { useId, useState } from 'react'
 import { DateField, FormDialog, TextField } from '@/components/form-dialog'
@@ -7,8 +8,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Label } from '@/components/ui/label'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Switch } from '@/components/ui/switch'
+import { useToday } from '@/hooks/use-today'
 import { formatDate } from '@/lib/dates'
 import type { GermanState } from '@/lib/holidays'
+import { travelWarnings } from '@/lib/identity-document'
+import { identityDocumentsQuery } from '@/lib/identity-documents'
 import { newRow } from '@/lib/new-row'
 import {
   allowanceFor,
@@ -58,6 +62,8 @@ export function VacationDialog({
   const [halfStart, setHalfStart] = useState(vacation?.half_start ?? false)
   const [halfEnd, setHalfEnd] = useState(vacation?.half_end ?? false)
   const [row] = useState(() => vacation ?? newRow())
+  const documents = useQuery(identityDocumentsQuery).data ?? []
+  const today = useToday()
 
   const person = people.find(({ id }) => id === personId)
   const isSingleDay = start === end
@@ -142,6 +148,13 @@ export function VacationDialog({
         </p>
       )}
       {isValid && !overlap && <Cost vacation={edited} people={people} state={state} />}
+      {isValid &&
+        person &&
+        travelWarnings(documents, edited, today).map((warning) => (
+          <p key={warning} className="rounded-lg border border-primary bg-secondary px-3 py-2 text-sm">
+            {warning}
+          </p>
+        ))}
     </FormDialog>
   )
 }
@@ -186,7 +199,7 @@ interface SwitchFieldProps {
   onChange: (checked: boolean) => void
 }
 
-function SwitchField({ label, checked, onChange }: SwitchFieldProps) {
+export function SwitchField({ label, checked, onChange }: SwitchFieldProps) {
   const id = useId()
   return (
     <div className="flex min-h-8 items-center justify-between">

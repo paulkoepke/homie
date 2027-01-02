@@ -37,7 +37,7 @@ in the screenshots are made up.
 - **Planning:** appointments, todo lists, countdowns, a vacation calendar with the public holidays of the German states
 - **Money:** shared expenses, subscriptions with cancellation dates, a German net salary calculator
 - **Home:** monthly housing costs, meter readings with projected costs, cars with nearby fuel prices,
-  pets with weight and treatments
+  pets with weight and treatments, expiry dates of identity cards, passports and driving licenses
 - **Health:** preventive checks recommended in Germany and a vaccination card, visible only to the own account
 - **Communication:** group chat, contacts with birthdays, push notifications
 - **Administration:** several households per installation, pages to manage accounts and households
@@ -58,6 +58,9 @@ in the screenshots are made up.
 <img src="docs/screenshots/meter.webp" width="24%" alt="Page of a meter with a chart of the monthly consumption">
 <img src="docs/screenshots/health-checks.webp" width="24%" alt="Recommended preventive checks">
 <img src="docs/screenshots/vaccinations.webp" width="24%" alt="Vaccination card with the status per disease">
+
+<img src="docs/screenshots/documents.webp" width="24%" alt="Identity documents of the household, sorted by when they expire">
+<img src="docs/screenshots/vacation-dialog.webp" width="24%" alt="Dialog of a vacation with a warning about a passport that expires soon">
 
 [See all screenshots](docs/screenshots)
 

@@ -7,6 +7,7 @@ import { COUNTDOWNS_KEY } from '@/lib/countdowns'
 import { EXPENSES_KEY } from '@/lib/expenses'
 import { HEALTH_KEY } from '@/lib/health-data'
 import { HOUSING_KEY } from '@/lib/homes'
+import { IDENTITY_DOCUMENTS_KEY } from '@/lib/identity-documents'
 import { isQueued } from '@/lib/offline-changes'
 import { METERS_KEY } from '@/lib/meters'
 import { PETS_KEY } from '@/lib/pets'
@@ -42,6 +43,7 @@ const queryKeys: Record<string, string[]> = {
   countdowns: COUNTDOWNS_KEY,
   subscriptions: SUBSCRIPTIONS_KEY,
   subscription_prices: SUBSCRIPTIONS_KEY,
+  identity_documents: IDENTITY_DOCUMENTS_KEY,
   meters: METERS_KEY,
   meter_readings: METERS_KEY,
   health_profiles: HEALTH_KEY,
